@@ -13897,11 +13897,13 @@ const I18N_STRINGS = {
     win_eq_setup: '⬇️ نسخة التثبيت',
     win_eq_portable: '⬇️ النسخة المحمولة',
     win_eq_legacy: '⬇️ ويندوز ٧ و٨',
+    win_eq_legacy_setup: '⬇️ تثبيت ويندوز ٧ (٣٢ بت)',
     win_eq_note: 'نسخة التثبيت والمحمولة: ويندوز ١٠ و١١ — التثبيت للاستخدام الدائم، والمحمولة تعمل مباشرة بدون تثبيت. بنفس مزايا الموقع.',
     win_radio_label: '🪟 تطبيق إذاعة القرآن الكريم للويندوز',
     win_radio_setup: '⬇️ نسخة التثبيت',
     win_radio_portable: '⬇️ النسخة المحمولة',
     win_radio_legacy: '⬇️ ويندوز ٧ و٨',
+    win_radio_legacy_setup: '⬇️ تثبيت ويندوز ٧ (٣٢ بت)',
     win_radio_note: 'نسخة التثبيت والمحمولة: ويندوز ١٠ و١١ — التثبيت للاستخدام الدائم، والمحمولة تعمل مباشرة بدون تثبيت. إذاعة القرآن على مدار الساعة.',
     app_video_btn: '🎬 شاهد فيديو التطبيق',
     app_video_short_btn: '📱 فيديو قصير (شورت)',
@@ -14394,11 +14396,13 @@ const I18N_STRINGS = {
     win_eq_setup: '⬇️ Installer',
     win_eq_portable: '⬇️ Portable',
     win_eq_legacy: '⬇️ Windows 7/8',
+    win_eq_legacy_setup: '⬇️ Windows 7 Installer (32-bit)',
     win_eq_note: 'Installer and portable: Windows 10 & 11 — the installer is for permanent use; the portable runs directly with no install. Same features as the site.',
     win_radio_label: '🪟 Quran Radio app for Windows',
     win_radio_setup: '⬇️ Installer',
     win_radio_portable: '⬇️ Portable',
     win_radio_legacy: '⬇️ Windows 7/8',
+    win_radio_legacy_setup: '⬇️ Windows 7 Installer (32-bit)',
     win_radio_note: 'Installer and portable: Windows 10 & 11 — the installer is for permanent use; the portable runs directly with no install. Quran Radio around the clock.',
     app_video_btn: '🎬 Watch the app video',
     app_video_short_btn: '📱 Short video (Shorts)',
@@ -15827,9 +15831,10 @@ setTimeout(function(){document.querySelectorAll('[data-qrname]').forEach(functio
         <div data-tab="more" class="control-group settings-card win-dl-card" id="win-eq-install-group">
           <span class="label" data-i18n="win_eq_label">٤) تحميل تطبيق القرآن الكريم للويندوز 🪟</span>
           <div class="win-btn-row">
-            <a class="offline-dl-btn primary" href="https://github.com/magziko/Radio-du-Coran-FR/releases/download/equran-windows-v1/eQuran-Setup-1.0.0-x64.exe" target="_blank" rel="noopener"><span data-i18n="win_eq_setup">⬇️ نسخة التثبيت</span></a>
-            <a class="offline-dl-btn primary" href="https://github.com/magziko/Radio-du-Coran-FR/releases/download/equran-windows-v1/eQuran-Portable-1.0.0-x64.exe" target="_blank" rel="noopener"><span data-i18n="win_eq_portable">⬇️ النسخة المحمولة</span></a>
-            <a class="offline-dl-btn primary" href="https://github.com/magziko/Radio-du-Coran-FR/releases/download/equran-windows-v1/eQuran-Legacy-Portable-1.0.0-ia32.exe" target="_blank" rel="noopener"><span data-i18n="win_eq_legacy">⬇️ ويندوز ٧ و٨</span></a>
+            <a class="offline-dl-btn primary" href="https://github.com/magziko/Radio-du-Coran-FR/releases/download/equran-windows-v1/eQuran-Setup-Win10-64bit-AutoSync-1.2.0.exe" target="_blank" rel="noopener"><span data-i18n="win_eq_setup">⬇️ نسخة التثبيت</span></a>
+            <a class="offline-dl-btn primary" href="https://github.com/magziko/Radio-du-Coran-FR/releases/download/equran-windows-v1/eQuran-Portable-Win10-64bit-AutoSync-1.2.0.exe" target="_blank" rel="noopener"><span data-i18n="win_eq_portable">⬇️ النسخة المحمولة</span></a>
+            <a class="offline-dl-btn primary" href="https://github.com/magziko/Radio-du-Coran-FR/releases/download/equran-windows-v1/eQuran-Portable-Win7-32bit-AutoSync-1.2.0.exe" target="_blank" rel="noopener"><span data-i18n="win_eq_legacy">⬇️ ويندوز ٧ و٨</span></a>
+            <a class="offline-dl-btn primary" href="https://github.com/magziko/Radio-du-Coran-FR/releases/download/equran-windows-v1/eQuran-Setup-Win7-32bit-AutoSync-1.2.0.exe" target="_blank" rel="noopener"><span data-i18n="win_eq_legacy_setup">⬇️ تثبيت ويندوز ٧ (٣٢ بت)</span></a>
           </div>
           <div class="settings-modal-note" data-i18n="win_eq_note">نسخة التثبيت والمحمولة: ويندوز ١٠ و١١ — التثبيت للاستخدام الدائم، والمحمولة تعمل مباشرة بدون تثبيت. بنفس مزايا الموقع.</div>
         </div>
@@ -15874,9 +15879,10 @@ setTimeout(function(){document.querySelectorAll('[data-qrname]').forEach(functio
         <div data-tab="more" class="control-group settings-card win-dl-card" id="win-radio-install-group">
           <span class="label" data-i18n="win_radio_label">🪟 تطبيق إذاعة القرآن الكريم للويندوز</span>
           <div class="win-btn-row">
-            <a class="offline-dl-btn primary" href="https://github.com/magziko/Radio-media/releases/download/windows-v1/QuranRadio-Setup-1.0.0.exe" target="_blank" rel="noopener"><span data-i18n="win_radio_setup">⬇️ نسخة التثبيت</span></a>
-            <a class="offline-dl-btn primary" href="https://github.com/magziko/Radio-media/releases/download/windows-v1/QuranRadio-Portable-1.0.0.exe" target="_blank" rel="noopener"><span data-i18n="win_radio_portable">⬇️ النسخة المحمولة</span></a>
-            <a class="offline-dl-btn primary" href="https://github.com/magziko/Radio-media/releases/download/windows-v1/QuranRadio-Legacy-Portable-1.0.0-ia32.exe" target="_blank" rel="noopener"><span data-i18n="win_radio_legacy">⬇️ ويندوز ٧ و٨</span></a>
+            <a class="offline-dl-btn primary" href="https://github.com/magziko/Radio-media/releases/download/windows-v1/QuranRadio-Setup-Win10-64bit-AutoSync-1.2.0.exe" target="_blank" rel="noopener"><span data-i18n="win_radio_setup">⬇️ نسخة التثبيت</span></a>
+            <a class="offline-dl-btn primary" href="https://github.com/magziko/Radio-media/releases/download/windows-v1/QuranRadio-Portable-Win10-64bit-AutoSync-1.2.0.exe" target="_blank" rel="noopener"><span data-i18n="win_radio_portable">⬇️ النسخة المحمولة</span></a>
+            <a class="offline-dl-btn primary" href="https://github.com/magziko/Radio-media/releases/download/windows-v1/QuranRadio-Portable-Win7-32bit-AutoSync-1.2.0.exe" target="_blank" rel="noopener"><span data-i18n="win_radio_legacy">⬇️ ويندوز ٧ و٨</span></a>
+            <a class="offline-dl-btn primary" href="https://github.com/magziko/Radio-media/releases/download/windows-v1/QuranRadio-Setup-Win7-32bit-AutoSync-1.2.0.exe" target="_blank" rel="noopener"><span data-i18n="win_radio_legacy_setup">⬇️ تثبيت ويندوز ٧ (٣٢ بت)</span></a>
           </div>
           <div class="settings-modal-note" data-i18n="win_radio_note">نسخة التثبيت والمحمولة: ويندوز ١٠ و١١ — التثبيت للاستخدام الدائم، والمحمولة تعمل مباشرة بدون تثبيت. إذاعة القرآن على مدار الساعة.</div>
         </div>
