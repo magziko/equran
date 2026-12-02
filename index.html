@@ -15058,7 +15058,20 @@ const UI_LANGS = {
   ru:{n:'Русский',s:'rus-elmirkuliev'}, hi:{n:'हिन्दी',s:'hin-maulanaazizulha'},
   es:{n:'Español',s:'spa-muhammadisagarc'}, zh:{n:'中文',s:'zho-muhammadmakin'},
   de:{n:'Deutsch',s:'deu-asfbubenheimand'}, pt:{n:'Português',s:'por-helminasr'},
-  ms:{n:'Melayu',s:'msa-abdullahmuhamma'}
+  ms:{n:'Melayu',s:'msa-abdullahmuhamma'},
+  ja:{n:'日本語',s:'jpn-ryoichimita'}, ko:{n:'한국어',s:'kor-hamidchoi'},
+  vi:{n:'Tiếng Việt',s:'vie-hassanabdulkari'}, th:{n:'ไทย',s:'tha-kingfahadquranc'},
+  it:{n:'Italiano',s:'ita-hamzarobertopic'}, ta:{n:'தமிழ்',s:'tam-abdulhameedbaqa'},
+  te:{n:'తెలుగు',s:'tel-abdulraheemmoha'}, mr:{n:'मराठी',s:'mar-muhammadshafiia'},
+  sw:{n:'Kiswahili',s:'swa-alimuhsinalbarw'}, ha:{n:'Hausa',s:'hau-abubakarmahmoud'},
+  uz:{n:"Oʻzbekcha",s:'uzb-muhammadsodikmu'}, pl:{n:'Polski',s:'pol-jozefabielawski'},
+  uk:{n:'Українська',s:'ukr-mykhayloyakubov'}, nl:{n:'Nederlands',s:'nld-sofianssiregar'},
+  fil:{n:'Filipino',s:'fil-abdullatifeduar'}, az:{n:'Azərbaycanca',s:'aze-vasimmammadaliy'},
+  kk:{n:'Қазақша',s:'kaz-khalifahaltai'}, gu:{n:'ગુજરાતી',s:'guj-rabilaalomari'},
+  kn:{n:'ಕನ್ನಡ',s:'kan-abdussalamputhi'}, ml:{n:'മലയാളം',s:'mal-cheriyamundamab'},
+  ne:{n:'नेपाली',s:'nep-ahlalhadithcent'}, so:{n:'Soomaali',s:'som-mahmudmuhammada'},
+  ps:{n:'پښتو',rtl:1,s:'pus-abdulwalikhan'}, sq:{n:'Shqip',s:'sqi-sherifahmeti'},
+  bs:{n:'Bosanski',s:'bos-besimkorkut'}
 };
 const UI_LANG_VER = '1';
 function loadUiLang(code){
@@ -15087,7 +15100,7 @@ function syncAutoTranslation(lang){
 }
 function detectBrowserLang(){
   const list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || navigator.userLanguage || ''];
-  for(const l of list){ const p = String(l).toLowerCase().split('-')[0]; if(p === 'ar' || p === 'en' || UI_LANGS[p]) return p; }
+  for(const l of list){ let p = String(l).toLowerCase().split('-')[0]; if(p === 'tl') p = 'fil'; if(p === 'ar' || p === 'en' || UI_LANGS[p]) return p; }
   return 'en';
 }
 function toggleLanguage(){
