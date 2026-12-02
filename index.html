@@ -15071,9 +15071,18 @@ const UI_LANGS = {
   kn:{n:'ಕನ್ನಡ',s:'kan-abdussalamputhi'}, ml:{n:'മലയാളം',s:'mal-cheriyamundamab'},
   ne:{n:'नेपाली',s:'nep-ahlalhadithcent'}, so:{n:'Soomaali',s:'som-mahmudmuhammada'},
   ps:{n:'پښتو',rtl:1,s:'pus-abdulwalikhan'}, sq:{n:'Shqip',s:'sqi-sherifahmeti'},
-  bs:{n:'Bosanski',s:'bos-besimkorkut'}
+  bs:{n:'Bosanski',s:'bos-besimkorkut'},
+  sv:{n:'Svenska',s:'swe-knutbernstrom'}, ro:{n:'Română',s:'ron-georgegrigore'},
+  cs:{n:'Čeština',s:'ces-prekladihrbek'}, hu:{n:'Magyar',s:'hun-drahmedabdelrah'},
+  da:{n:'Dansk',s:'dan-vandetaal'}, no:{n:'Norsk',s:'nor-einarberg'},
+  bg:{n:'Български',s:'bul-tzvetantheophan'}, mk:{n:'Македонски',s:'mkd-sheikhhassangil'},
+  he:{n:'עברית',rtl:1,s:'heb-darusalamhousei'}, tg:{n:'Тоҷикӣ',s:'tgk-wwwislamhouseco'},
+  ky:{n:'Кыргызча',s:'kir-shamsaldinhakim'}, my:{n:'မြန်မာ',s:'mya-ghazimohammadha'},
+  km:{n:'ខ្មែរ',s:'khm-cambodianmuslim'}, si:{n:'සිංහල',s:'sin-naseemismailand'},
+  as:{n:'অসমীয়া',s:'asm-shaykhrafeequli'}, dv:{n:'ދިވެހި',rtl:1,s:'div-officeofthepres'},
+  ku:{n:'کوردی',rtl:1,s:'kur-burhanmuhammada'}
 };
-const UI_LANG_VER = '1';
+const UI_LANG_VER = '2';
 function loadUiLang(code){
   try{
     const c = localStorage.getItem('ui-lang-' + code + '-v' + UI_LANG_VER);
@@ -15100,7 +15109,7 @@ function syncAutoTranslation(lang){
 }
 function detectBrowserLang(){
   const list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || navigator.userLanguage || ''];
-  for(const l of list){ let p = String(l).toLowerCase().split('-')[0]; if(p === 'tl') p = 'fil'; if(p === 'ar' || p === 'en' || UI_LANGS[p]) return p; }
+  for(const l of list){ let p = String(l).toLowerCase().split('-')[0]; if(p === 'tl') p = 'fil'; else if(p === 'nb' || p === 'nn') p = 'no'; else if(p === 'iw') p = 'he'; else if(p === 'ckb') p = 'ku'; if(p === 'ar' || p === 'en' || UI_LANGS[p]) return p; }
   return 'en';
 }
 function toggleLanguage(){
