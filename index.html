@@ -5115,7 +5115,36 @@ function getShareImageTafsirExcluded(){
 function setShareImageTafsirExcluded(arr){
   try{ localStorage.setItem('shareImageTafsirExcluded', JSON.stringify(arr)); }catch(e){}
 }
+// مصدر الترجمة/التفسير في صورة الآية: اختيار المستخدم، وإلا ترجمة لغة الواجهة (غير العربية)، وإلا اختيار القراءة
+function getShareImageSrc(){
+  let v = '';
+  try{ v = localStorage.getItem('shareImageSrc') || ''; }catch(e){}
+  if(v && ALL_TAFSIR_SOURCES.some(x => x.slug === v)) return v;
+  const ui = document.documentElement.getAttribute('data-ui-lang');
+  if(ui && UI_LANGS[ui]) return UI_LANGS[ui].s;
+  if(document.documentElement.getAttribute('data-lang') === 'en') return 'eng-ummmuhammad';
+  return '';
+}
+function renderShareSrcSelect(){
+  const sel = document.getElementById('share-range-src');
+  if(!sel) return;
+  const isEn = document.documentElement.getAttribute('data-lang') === 'en';
+  const nm = x => isEn ? (x.nameEn || x.name) : x.name;
+  const opt = x => `<option value="${x.slug}">${nm(x)}</option>`;
+  sel.innerHTML = `<optgroup label="${isEn ? 'Translation of Meanings' : 'ترجمة المعاني'}">${TRANSLATION_SOURCES_LIST.map(opt).join('')}</optgroup>` +
+    `<optgroup label="${isEn ? 'Tafsir' : 'التفسير'}">${TAFSIR_SOURCES_LIST.map(opt).join('')}</optgroup>`;
+  const cur = getShareImageSrc() || getSelectedTafsirSlugs()[0] || TAFSIR_DEFAULT_SLUG;
+  sel.value = cur;
+  const lbl = document.getElementById('share-range-src-label');
+  if(lbl) lbl.textContent = offT('اللغة / التفسير على الصورة', 'Language / tafsir on the image');
+}
+function onShareSrcChange(v){
+  try{ localStorage.setItem('shareImageSrc', v); }catch(e){}
+  renderShareTafsirSources();
+}
 function getShareImageTafsirSlugs(){
+  const own = getShareImageSrc();
+  if(own) return [own];
   const excluded = getShareImageTafsirExcluded();
   return getSelectedTafsirSlugs().filter(s => excluded.indexOf(s) === -1);
 }
@@ -5125,6 +5154,10 @@ function renderShareTafsirSources(){
   if(!box || !main) return;
   const selected = getSelectedTafsirSlugs();
   box.innerHTML = '';
+  renderShareSrcSelect();
+  const srcRow = document.getElementById('share-range-src-row');
+  if(srcRow) srcRow.style.display = main.checked ? '' : 'none';
+  if(getShareImageSrc()){ box.style.display = 'none'; return; }
   // لا فائدة من القائمة لو الاختيار مصدر واحد أو الخيار الرئيسي مُطفأ
   if(!main.checked || selected.length < 2){ box.style.display = 'none'; return; }
   const excluded = getShareImageTafsirExcluded();
@@ -5802,6 +5835,7 @@ function setSelectedTafsirSlugs(arr){
   if(!Array.isArray(arr)) arr = [];
   selectedTafsirSlugsCache = arr;
   try{
+    localStorage.setItem('transManual', '1');
     localStorage.setItem('selectedTafsirSlugs', JSON.stringify(arr));
     localStorage.removeItem('selectedTafsirSlug');
   } catch(e){ /* تجاهل أخطاء التخزين */ }
@@ -7596,6 +7630,7 @@ function isInlineTafsirEnabled(){
   try{ return localStorage.getItem('showInlineTafsir') === '1'; } catch(e){ return false; }
 }
 function toggleInlineTafsir(enabled){
+  try{ localStorage.setItem('transManual', '1'); }catch(e){}
   try{ localStorage.setItem('showInlineTafsir', enabled ? '1' : '0'); } catch(e){ /* تجاهل أخطاء التخزين */ }
   applyInlineTafsirState();
 }
@@ -13401,7 +13436,7 @@ const SETTINGS_KEYS_TO_RESET = [
   'audioMuted','audioVolume','autoScrollSpeedIndex','keepAwakeRecitation','playbackSpeed',
   'quran-bold-active','quran-display-mode','quran-font-family','quran-font-size','quran-oled','quran-sepia',
   'selectedReciter','selectedTafsirSlug','selectedTafsirSlugs','showInlineTafsir',
-  'shareImageBasmala','shareImageDesign','shareImageIncludeTafsir','shareImageTafsirExcluded','shareImageIstiadha','shareImageMushafBg','shareImagePhoto',
+  'shareImageBasmala','shareImageSrc','shareImageDesign','shareImageIncludeTafsir','shareImageTafsirExcluded','shareImageIstiadha','shareImageMushafBg','shareImagePhoto',
   'tafsirAllCollapsed','tafsirContextHidden','tafsirContextRadius','tafsirFontDelta','tafsirSlugCollapsed',
   'testModeActive','trailFabEnabled','readingBgOn','readingBgPhoto','readingBgDim','listenContinuousSurahs','wbwHighlightEnabled','sideNavCollapsed','quran-note-mic-auto'
 ];
@@ -14798,6 +14833,8 @@ const I18N_STRINGS = {
 
 function t(key){
   const lang = document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'ar';
+  const ui = document.documentElement.getAttribute('data-ui-lang');
+  if(ui && I18N_STRINGS[ui] && I18N_STRINGS[ui][key] !== undefined) return I18N_STRINGS[ui][key];
   return (I18N_STRINGS[lang] && I18N_STRINGS[lang][key] !== undefined) ? I18N_STRINGS[lang][key] : (I18N_STRINGS.ar[key] || key);
 }
 
@@ -14933,10 +14970,17 @@ function refreshDynamicContent(){
 }
 
 function applyLanguage(lang){
-  if(lang !== 'ar' && lang !== 'en') lang = 'ar';
-  const dict = I18N_STRINGS[lang];
-  document.documentElement.setAttribute('lang', lang);
-  document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+  // اللغات الإضافية: data-lang يبقى en (للنصوص الإنجليزية الاحتياطية) + data-ui-lang للغة الفعلية
+  if(lang !== 'ar' && lang !== 'en' && !UI_LANGS[lang]) lang = 'en';
+  const uiCode = (lang !== 'ar' && lang !== 'en') ? lang : '';
+  if(uiCode && !I18N_STRINGS[uiCode]) loadUiLang(uiCode);
+  const rtl = lang === 'ar' || !!(uiCode && UI_LANGS[uiCode].rtl);
+  if(uiCode) document.documentElement.setAttribute('data-ui-lang', uiCode); else document.documentElement.removeAttribute('data-ui-lang');
+  const shown = lang;
+  lang = uiCode ? 'en' : lang;
+  const dict = uiCode && I18N_STRINGS[uiCode] ? Object.assign({}, I18N_STRINGS.en, I18N_STRINGS[uiCode]) : I18N_STRINGS[lang];
+  document.documentElement.setAttribute('lang', uiCode || lang);
+  document.documentElement.setAttribute('dir', rtl ? 'rtl' : 'ltr');
   document.documentElement.setAttribute('data-lang', lang);
 
   document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -14960,10 +15004,10 @@ function applyLanguage(lang){
   });
   if(typeof renderTafsirCollapseAllButtons === 'function') renderTafsirCollapseAllButtons();
 
-  const langBtnText = lang === 'ar' ? 'EN' : 'ع';
+  const langBtnText = uiCode ? uiCode.toUpperCase() : (lang === 'ar' ? 'EN' : 'ع');
   document.querySelectorAll('.lang-toggle-text').forEach(el => { el.textContent = langBtnText; });
   document.querySelectorAll('.lang-toggle').forEach(el => {
-    const label = lang === 'ar' ? 'Switch to English' : 'التبديل إلى العربية';
+    const label = 'Language / اللغة';
     el.setAttribute('title', label);
     el.setAttribute('aria-label', label);
   });
@@ -14981,7 +15025,8 @@ function applyLanguage(lang){
   setMetaContent('meta[name="twitter:title"]', dict.site_title);
   setMetaContent('meta[name="twitter:description"]', dict.site_description);
 
-  try{ localStorage.setItem('quran-lang', lang); }catch(e){}
+  try{ localStorage.setItem('quran-lang', shown); }catch(e){}
+  try{ syncAutoTranslation(shown); }catch(e){}
 
   const pageJumpMax = document.getElementById('page-jump-max');
   if(pageJumpMax) pageJumpMax.textContent = lang === 'en' ? '/ 604' : '/ ٦٠٤';
@@ -14998,25 +15043,73 @@ function applyLanguage(lang){
 }
 function fitAyahSearchPlaceholder(){
   try{
-    const dict = I18N_STRINGS[document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'ar'];
+    const dict = Object.assign({}, I18N_STRINGS[document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'ar'], I18N_STRINGS[document.documentElement.getAttribute('data-ui-lang')] || {});
     const key = window.matchMedia('(max-width:768px)').matches ? 'search_ayah_short' : 'search_ayah';
     document.querySelectorAll('[data-i18n-placeholder="search_ayah"]').forEach(el => el.setAttribute('placeholder', dict[key]));
   }catch(e){}
 }
 window.addEventListener('resize', function(){ try{ fitAyahSearchPlaceholder(); }catch(e){} });
 
+/* ===== لغات الواجهة الإضافية: كل لغة في ملف صغير lang/<code>.json يُحمَّل عند الحاجة فقط ===== */
+const UI_LANGS = {
+  ur:{n:'اردو',rtl:1,s:'urd-muhammadjunagar'}, id:{n:'Indonesia',s:'ind-kingfahdcomplex'},
+  tr:{n:'Türkçe',s:'tur-diyanetisleri'}, fr:{n:'Français',s:'fra-muhammadhamidul'},
+  bn:{n:'বাংলা',s:'ben-muhiuddinkhan'}, fa:{n:'فارسی',rtl:1,s:'fas-islamhousecompe'},
+  ru:{n:'Русский',s:'rus-elmirkuliev'}, hi:{n:'हिन्दी',s:'hin-maulanaazizulha'},
+  es:{n:'Español',s:'spa-muhammadisagarc'}, zh:{n:'中文',s:'zho-muhammadmakin'},
+  de:{n:'Deutsch',s:'deu-asfbubenheimand'}, pt:{n:'Português',s:'por-helminasr'},
+  ms:{n:'Melayu',s:'msa-abdullahmuhamma'}
+};
+const UI_LANG_VER = '1';
+function loadUiLang(code){
+  try{
+    const c = localStorage.getItem('ui-lang-' + code + '-v' + UI_LANG_VER);
+    if(c){ I18N_STRINGS[code] = JSON.parse(c); return; }
+  }catch(e){}
+  if(I18N_STRINGS['_loading_' + code]) return;
+  I18N_STRINGS['_loading_' + code] = 1;
+  fetch('lang/' + code + '.json?v=' + UI_LANG_VER).then(r => r.json()).then(d => {
+    I18N_STRINGS[code] = d;
+    try{ localStorage.setItem('ui-lang-' + code + '-v' + UI_LANG_VER, JSON.stringify(d)); }catch(e){}
+    if(document.documentElement.getAttribute('data-ui-lang') === code) applyLanguage(code);
+  }).catch(() => {});
+}
+// الترجمة تحت كل آية تلقائيًا بلغة الواجهة (غير العربية) ما لم يغيّر المستخدم الاختيار بنفسه
+function syncAutoTranslation(lang){
+  const manual = localStorage.getItem('transManual') === '1';
+  if(manual) return;
+  if(lang === 'ar'){ localStorage.removeItem('showInlineTafsir'); localStorage.removeItem('selectedTafsirSlugs'); selectedTafsirSlugsCache = null; return; }
+  const slug = lang === 'en' ? 'eng-ummmuhammad' : (UI_LANGS[lang] && UI_LANGS[lang].s);
+  if(!slug) return;
+  localStorage.setItem('selectedTafsirSlugs', JSON.stringify([slug]));
+  localStorage.setItem('showInlineTafsir', '1');
+  selectedTafsirSlugsCache = null;
+}
+function detectBrowserLang(){
+  const list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || navigator.userLanguage || ''];
+  for(const l of list){ const p = String(l).toLowerCase().split('-')[0]; if(p === 'ar' || p === 'en' || UI_LANGS[p]) return p; }
+  return 'en';
+}
 function toggleLanguage(){
-  const current = document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'ar';
-  applyLanguage(current === 'ar' ? 'en' : 'ar');
+  let ov = document.getElementById('lang-picker');
+  if(ov){ ov.remove(); return; }
+  const cur = document.documentElement.getAttribute('data-ui-lang') || document.documentElement.getAttribute('data-lang');
+  const items = [['ar','العربية'],['en','English']].concat(Object.keys(UI_LANGS).map(k => [k, UI_LANGS[k].n]));
+  ov = document.createElement('div'); ov.id = 'lang-picker';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px';
+  ov.onclick = e => { if(e.target === ov) ov.remove(); };
+  const box = document.createElement('div');
+  box.style.cssText = 'background:var(--card-bg,var(--bg,#fff));color:var(--text,#222);border-radius:14px;padding:14px;max-width:420px;width:100%;max-height:80vh;overflow:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;direction:ltr';
+  items.forEach(it => { const b = document.createElement('button'); b.type = 'button'; b.textContent = it[1];
+    b.style.cssText = 'padding:10px;border-radius:10px;border:1px solid var(--accent,#0a7);background:' + (it[0] === cur ? 'var(--accent,#0a7)' : 'transparent') + ';color:' + (it[0] === cur ? '#fff' : 'inherit') + ';font-size:15px;cursor:pointer';
+    b.onclick = () => { ov.remove(); applyLanguage(it[0]); }; box.appendChild(b); });
+  ov.appendChild(box); document.body.appendChild(ov);
 }
 
 (function initLanguage(){
   let saved = null;
   try{ saved = localStorage.getItem('quran-lang'); }catch(e){}
-  if(!saved){
-    const browserLang = (navigator.language || navigator.userLanguage || '').toLowerCase();
-    saved = browserLang.startsWith('ar') ? 'ar' : 'en';
-  }
+  if(!saved) saved = detectBrowserLang();
   applyLanguage(saved);
 })();
 
@@ -15025,7 +15118,7 @@ window.addEventListener('DOMContentLoaded', function(){
   try{ attachTafsirSearchInput(); } catch(e){}
   try{ refreshOfflineTafsirStatus(); } catch(e){}
   try{ renderTafsirMultiselectPanels(); } catch(e){}
-  try{ applyLanguage(document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'ar'); }catch(e){}
+  try{ applyLanguage(document.documentElement.getAttribute('data-ui-lang') || (document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'ar')); }catch(e){}
   try{ renderTafsirCollapseAllButtons(); }catch(e){}
 });
 
@@ -16144,6 +16237,10 @@ setTimeout(function(){document.querySelectorAll('[data-qrname]').forEach(functio
       <label class="test-mode-toggle-row">
         <input type="checkbox" id="share-range-tafsir" onchange="renderShareTafsirSources()">
         <span id="share-range-tafsir-label">تضمين التفسير/الترجمة المختار</span>
+      </label>
+      <label class="share-src-row" id="share-range-src-row" style="display:flex;flex-direction:column;gap:4px;margin:6px 0">
+        <span id="share-range-src-label" style="font-size:13px">اللغة / التفسير على الصورة</span>
+        <select id="share-range-src" class="font-select" onchange="onShareSrcChange(this.value)"></select>
       </label>
       <div class="share-tafsir-sources" id="share-tafsir-sources" style="display:none;"></div>
       <label class="test-mode-toggle-row">
