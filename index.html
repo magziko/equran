@@ -282,6 +282,7 @@ window.quranDataPromise = new Promise(function(resolve, reject){
     transition:transform .15s ease, box-shadow .15s ease;
   }
   .go-btn:hover{ transform:translateY(-1px); box-shadow:0 6px 18px rgba(108,123,250,.45); }
+  #settings-lang-btn{ width:auto; display:inline-block; align-self:flex-start; min-width:140px; padding:0 20px; margin-top:6px; height:40px; flex:0 0 auto; order:0; margin-inline-end:0; }
 
   .search-box{
     flex:1 1 260px; max-width:none; min-width:220px; position:relative;
@@ -13864,6 +13865,7 @@ const I18N_STRINGS = {
     reading_controls: 'خيارات القراءة والتحكم',
     settings_title: 'الإعدادات',
     settings_no_surah_note: 'التكرار والاستماع المتواصل متاحين وأنت داخل سورة. وتُطبَّق باقي الإعدادات فورًا وتبقى محفوظة.',
+    interface_lang_label: 'لغة الواجهة',
     display_mode_label: 'طريقة العرض',
     mode_cards: 'آيات منفصلة',
     mode_continuous: 'آيات متتالية (كالمصحف)',
@@ -14368,6 +14370,7 @@ const I18N_STRINGS = {
     reading_controls: 'Reading & display options',
     settings_title: 'Settings',
     settings_no_surah_note: 'Repeat and continuous listening are available while a surah is open. All other settings apply immediately and stay saved.',
+    interface_lang_label: 'Interface language',
     display_mode_label: 'Display mode',
     mode_cards: 'Separate verses',
     mode_continuous: 'Continuous (Mushaf style)',
@@ -15005,6 +15008,8 @@ function applyLanguage(lang){
   if(typeof renderTafsirCollapseAllButtons === 'function') renderTafsirCollapseAllButtons();
 
   const langBtnText = uiCode ? uiCode.toUpperCase() : (lang === 'ar' ? 'EN' : 'ع');
+  const settingsLangBtn = document.getElementById('settings-lang-btn');
+  if(settingsLangBtn) settingsLangBtn.textContent = uiCode ? UI_LANGS[uiCode].n : (lang === 'ar' ? 'العربية' : 'English');
   document.querySelectorAll('.lang-toggle-text').forEach(el => { el.textContent = langBtnText; });
   document.querySelectorAll('.lang-toggle').forEach(el => {
     const label = 'Language / اللغة';
@@ -15052,35 +15057,26 @@ window.addEventListener('resize', function(){ try{ fitAyahSearchPlaceholder(); }
 
 /* ===== لغات الواجهة الإضافية: كل لغة في ملف صغير lang/<code>.json يُحمَّل عند الحاجة فقط ===== */
 const UI_LANGS = {
-  ur:{n:'اردو',rtl:1,s:'urd-muhammadjunagar'}, id:{n:'Indonesia',s:'ind-kingfahdcomplex'},
-  tr:{n:'Türkçe',s:'tur-diyanetisleri'}, fr:{n:'Français',s:'fra-muhammadhamidul'},
-  bn:{n:'বাংলা',s:'ben-muhiuddinkhan'}, fa:{n:'فارسی',rtl:1,s:'fas-islamhousecompe'},
-  ru:{n:'Русский',s:'rus-elmirkuliev'}, hi:{n:'हिन्दी',s:'hin-maulanaazizulha'},
-  es:{n:'Español',s:'spa-muhammadisagarc'}, zh:{n:'中文',s:'zho-muhammadmakin'},
-  de:{n:'Deutsch',s:'deu-asfbubenheimand'}, pt:{n:'Português',s:'por-helminasr'},
-  ms:{n:'Melayu',s:'msa-abdullahmuhamma'},
-  ja:{n:'日本語',s:'jpn-ryoichimita'}, ko:{n:'한국어',s:'kor-hamidchoi'},
-  vi:{n:'Tiếng Việt',s:'vie-hassanabdulkari'}, th:{n:'ไทย',s:'tha-kingfahadquranc'},
-  it:{n:'Italiano',s:'ita-hamzarobertopic'}, ta:{n:'தமிழ்',s:'tam-abdulhameedbaqa'},
-  te:{n:'తెలుగు',s:'tel-abdulraheemmoha'}, mr:{n:'मराठी',s:'mar-muhammadshafiia'},
-  sw:{n:'Kiswahili',s:'swa-alimuhsinalbarw'}, ha:{n:'Hausa',s:'hau-abubakarmahmoud'},
-  uz:{n:"Oʻzbekcha",s:'uzb-muhammadsodikmu'}, pl:{n:'Polski',s:'pol-jozefabielawski'},
-  uk:{n:'Українська',s:'ukr-mykhayloyakubov'}, nl:{n:'Nederlands',s:'nld-sofianssiregar'},
-  fil:{n:'Filipino',s:'fil-abdullatifeduar'}, az:{n:'Azərbaycanca',s:'aze-vasimmammadaliy'},
-  kk:{n:'Қазақша',s:'kaz-khalifahaltai'}, gu:{n:'ગુજરાતી',s:'guj-rabilaalomari'},
-  kn:{n:'ಕನ್ನಡ',s:'kan-abdussalamputhi'}, ml:{n:'മലയാളം',s:'mal-cheriyamundamab'},
-  ne:{n:'नेपाली',s:'nep-ahlalhadithcent'}, so:{n:'Soomaali',s:'som-mahmudmuhammada'},
-  ps:{n:'پښتو',rtl:1,s:'pus-abdulwalikhan'}, sq:{n:'Shqip',s:'sqi-sherifahmeti'},
-  bs:{n:'Bosanski',s:'bos-besimkorkut'},
-  sv:{n:'Svenska',s:'swe-knutbernstrom'}, ro:{n:'Română',s:'ron-georgegrigore'},
-  cs:{n:'Čeština',s:'ces-prekladihrbek'}, hu:{n:'Magyar',s:'hun-drahmedabdelrah'},
-  da:{n:'Dansk',s:'dan-vandetaal'}, no:{n:'Norsk',s:'nor-einarberg'},
-  bg:{n:'Български',s:'bul-tzvetantheophan'}, mk:{n:'Македонски',s:'mkd-sheikhhassangil'},
-  he:{n:'עברית',rtl:1,s:'heb-darusalamhousei'}, tg:{n:'Тоҷикӣ',s:'tgk-wwwislamhouseco'},
-  ky:{n:'Кыргызча',s:'kir-shamsaldinhakim'}, my:{n:'မြန်မာ',s:'mya-ghazimohammadha'},
-  km:{n:'ខ្មែរ',s:'khm-cambodianmuslim'}, si:{n:'සිංහල',s:'sin-naseemismailand'},
-  as:{n:'অসমীয়া',s:'asm-shaykhrafeequli'}, dv:{n:'ދިވެހި',rtl:1,s:'div-officeofthepres'},
-  ku:{n:'کوردی',rtl:1,s:'kur-burhanmuhammada'}
+  /* ترتيب المنتقي: بعد العربية والإنجليزية — الأوروبية معًا بالأوسع انتشارًا، ثم الآسيوية، ثم الأفريقية */
+  ru:{n:'Русский',s:'rus-elmirkuliev'}, de:{n:'Deutsch',s:'deu-asfbubenheimand'}, fr:{n:'Français',s:'fra-muhammadhamidul'},
+  it:{n:'Italiano',s:'ita-hamzarobertopic'}, es:{n:'Español',s:'spa-muhammadisagarc'}, uk:{n:'Українська',s:'ukr-mykhayloyakubov'},
+  pl:{n:'Polski',s:'pol-jozefabielawski'}, ro:{n:'Română',s:'ron-georgegrigore'}, nl:{n:'Nederlands',s:'nld-sofianssiregar'},
+  hu:{n:'Magyar',s:'hun-drahmedabdelrah'}, pt:{n:'Português',s:'por-helminasr'}, cs:{n:'Čeština',s:'ces-prekladihrbek'},
+  sv:{n:'Svenska',s:'swe-knutbernstrom'}, bg:{n:'Български',s:'bul-tzvetantheophan'}, sq:{n:'Shqip',s:'sqi-sherifahmeti'},
+  da:{n:'Dansk',s:'dan-vandetaal'}, bs:{n:'Bosanski',s:'bos-besimkorkut'}, mk:{n:'Македонски',s:'mkd-sheikhhassangil'},
+  no:{n:'Norsk',s:'nor-einarberg'}, hi:{n:'हिन्दी',s:'hin-maulanaazizulha'}, bn:{n:'বাংলা',s:'ben-muhiuddinkhan'},
+  zh:{n:'中文',s:'zho-muhammadmakin'}, id:{n:'Indonesia',s:'ind-kingfahdcomplex'}, ur:{n:'اردو',rtl:1,s:'urd-muhammadjunagar'},
+  mr:{n:'मराठी',s:'mar-muhammadshafiia'}, te:{n:'తెలుగు',s:'tel-abdulraheemmoha'}, ta:{n:'தமிழ்',s:'tam-abdulhameedbaqa'},
+  fa:{n:'فارسی',rtl:1,s:'fas-islamhousecompe'}, tr:{n:'Türkçe',s:'tur-diyanetisleri'}, gu:{n:'ગુજરાતી',s:'guj-rabilaalomari'},
+  ja:{n:'日本語',s:'jpn-ryoichimita'}, kn:{n:'ಕನ್ನಡ',s:'kan-abdussalamputhi'}, ml:{n:'മലയാളം',s:'mal-cheriyamundamab'},
+  ko:{n:'한국어',s:'kor-hamidchoi'}, vi:{n:'Tiếng Việt',s:'vie-hassanabdulkari'}, th:{n:'ไทย',s:'tha-kingfahadquranc'},
+  my:{n:'မြန်မာ',s:'mya-ghazimohammadha'}, fil:{n:'Filipino',s:'fil-abdullatifeduar'}, ms:{n:'Melayu',s:'msa-abdullahmuhamma'},
+  uz:{n:"Oʻzbekcha",s:'uzb-muhammadsodikmu'}, ps:{n:'پښتو',rtl:1,s:'pus-abdulwalikhan'}, ne:{n:'नेपाली',s:'nep-ahlalhadithcent'},
+  si:{n:'සිංහල',s:'sin-naseemismailand'}, as:{n:'অসমীয়া',s:'asm-shaykhrafeequli'}, kk:{n:'Қазақша',s:'kaz-khalifahaltai'},
+  km:{n:'ខ្មែរ',s:'khm-cambodianmuslim'}, ku:{n:'کوردی',rtl:1,s:'kur-burhanmuhammada'}, az:{n:'Azərbaycanca',s:'aze-vasimmammadaliy'},
+  ky:{n:'Кыргызча',s:'kir-shamsaldinhakim'}, he:{n:'עברית',rtl:1,s:'heb-darusalamhousei'}, tg:{n:'Тоҷикӣ',s:'tgk-wwwislamhouseco'},
+  dv:{n:'ދިވެހި',rtl:1,s:'div-officeofthepres'}, sw:{n:'Kiswahili',s:'swa-alimuhsinalbarw'}, ha:{n:'Hausa',s:'hau-abubakarmahmoud'},
+  so:{n:'Soomaali',s:'som-mahmudmuhammada'}
 };
 const UI_LANG_VER = '2';
 function loadUiLang(code){
@@ -15620,6 +15616,10 @@ if('serviceWorker' in navigator){
       </div>
       <div class="controls-body" data-active-tab="reading" id="settings-tabpanel" role="tabpanel" aria-labelledby="settings-tab-reading">
       <div data-tab="memo" class="settings-modal-note" id="settings-modal-note" style="display:none;" data-i18n="settings_no_surah_note">التكرار والاستماع المتواصل متاحين وأنت داخل سورة. وتُطبَّق باقي الإعدادات فورًا وتبقى محفوظة.</div>
+        <div data-tab="reading" class="control-group">
+          <span class="label" data-i18n="interface_lang_label">لغة الواجهة</span>
+          <button type="button" class="go-btn" id="settings-lang-btn" onclick="toggleLanguage()" data-i18n-title="lang_toggle">English</button>
+        </div>
         <div data-tab="reading" class="control-group">
           <span class="label" data-i18n="display_mode_label">طريقة العرض</span>
           <div class="display-mode-toggle">
