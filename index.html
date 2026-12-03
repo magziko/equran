@@ -6552,7 +6552,21 @@ const OFFLINE_TAFSIR_CACHE = 'quran-tafsir-offline-v1';
 let offlineDlRunning = false;
 let offlineDlCancel = false;
 function surahTitleHtml(s){ return t('surah_word') + ' ' + s.name + '<span class="surah-latin" dir="ltr">' + s.transliteration + '</span>'; }
-function offT(ar, en){ return document.documentElement.getAttribute('data-lang') === 'en' ? en : ar; }
+function offTKey(en){
+  if(!offT._m){
+    const m = {}; const e = (typeof I18N_STRINGS !== 'undefined' && I18N_STRINGS.en) ? I18N_STRINGS.en : {};
+    for(const k in e){ const v = e[k]; if(typeof v === 'string' && m[v] === undefined) m[v] = k; }
+    offT._m = m;
+  }
+  return offT._m[en];
+}
+function offT(ar, en){
+  const ui = document.documentElement.getAttribute('data-ui-lang');
+  if(!ui) return document.documentElement.getAttribute('data-lang') === 'en' ? en : ar;
+  const dict = (typeof I18N_STRINGS !== 'undefined') ? I18N_STRINGS[ui] : null;
+  if(dict){ const k = offTKey(en); if(k && dict[k] !== undefined && dict[k] !== '') return dict[k]; }
+  return en;
+}
 function buildTafsirUrls(slug, surahId, ayahId){
   const info = getSourceInfo(slug);
   return info.type === 'translation'
@@ -14108,6 +14122,7 @@ const I18N_STRINGS = {
     shortcut_resume: 'الانتقال لآخر نقطة قراءة محفوظة',
     shortcut_lang_ar: 'التبديل للغة العربية',
     shortcut_lang_en: 'التبديل للغة الإنجليزية',
+    shortcut_lang_toggle: 'تبديل اللغة: عربي ⇄ إنجليزي',
     shortcut_font_up: 'تكبير خط النص (داخل السورة)',
     shortcut_font_down: 'تصغير خط النص (داخل السورة)',
     shortcut_theme: 'تبديل الوضع الداكن/الفاتح (داخل السورة)',
@@ -14613,6 +14628,7 @@ const I18N_STRINGS = {
     shortcut_resume: 'Jump to your last saved reading position',
     shortcut_lang_ar: 'Switch to Arabic',
     shortcut_lang_en: 'Switch to English',
+    shortcut_lang_toggle: 'Toggle language: Arabic ⇄ English',
     shortcut_font_up: 'Increase text size (while reading)',
     shortcut_font_down: 'Decrease text size (while reading)',
     shortcut_theme: 'Toggle dark/light mode (while reading)',
@@ -14629,6 +14645,11 @@ const I18N_STRINGS = {
     gesture_long_num: 'On the ayah number: repeat the whole surah using the repeat settings',
     gesture_long_text: 'On the ayah text: repeat just this ayah',
     shortcut_sleep: 'Sleep timer: cycles 15 / 30 / 60 min / end of surah / off (while reading)',
+    memo_tab_label: 'Memorizing',
+    memo_recite_pause: 'Recite pause: silence after each ayah so you repeat it',
+    memo_empty: 'Nothing memorized yet. After a repeat from the dialog finishes, you will be asked to mark it.',
+    sleep_timer: 'Sleep timer',
+    sleep_timer_cancelled: 'Sleep timer cancelled',
     shortcut_mute: 'Mute / unmute (while reading)',
     shortcut_volume: 'Volume up / down (while reading)',
     shortcut_share_image: 'Share the current ayah as an image (while reading)',
@@ -14972,6 +14993,22 @@ function refreshDynamicContent(){
   if(typeof updateScrollPositionBadge === 'function') updateScrollPositionBadge();
 }
 
+function toggleUiLangQ(){
+  var cur = document.documentElement.getAttribute('data-ui-lang') || (document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'ar');
+  var target;
+  if(cur !== 'en'){ target = 'en'; }
+  else {
+    var bl = String(navigator.language || 'en').toLowerCase().split('-')[0];
+    var avail = (typeof UI_LANGS !== 'undefined' && UI_LANGS) ? UI_LANGS : {};
+    target = (bl && bl !== 'en' && (bl === 'ar' || avail[bl])) ? bl : 'ar';
+  }
+  if(target === cur) target = (cur === 'en' ? 'ar' : 'en');
+  applyLanguage(target);
+  var nm = (target === 'ar') ? 'العربية' : ((typeof UI_LANGS !== 'undefined' && UI_LANGS[target] && UI_LANGS[target].n) || target.toUpperCase());
+  try{ if(typeof showShortcutToast === 'function') showShortcutToast('🌐 ' + nm); }catch(e0){}
+  return target;
+}
+window.toggleUiLangQ = toggleUiLangQ;
 function applyLanguage(lang){
   // اللغات الإضافية: data-lang يبقى en (للنصوص الإنجليزية الاحتياطية) + data-ui-lang للغة الفعلية
   if(lang !== 'ar' && lang !== 'en' && !UI_LANGS[lang]) lang = 'en';
@@ -15310,6 +15347,12 @@ function attachDisplayModeShortcuts(){
     const tag = (e.target && e.target.tagName) || '';
     if(tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) return;
 
+    // توحيد الحروف حسب موضع المفتاح الفعلي (code) حتى تعمل الاختصارات مع أي لغة كيبورد
+    if (e.code && /^Key[A-Z]$/.test(e.code)) {
+      const _lk = e.code.slice(3).toLowerCase();
+      if (e.key !== _lk) { try { Object.defineProperty(e, 'key', { value: _lk, configurable: true }); } catch (_e) {} }
+    }
+
     // اسهم الكيبورد للتنقل بين آيات بطاقة "آية اليوم" وإحنا في الصفحة الرئيسية
     // (يمين = الآية التالية، يسار = الآية السابقة)
     const listViewEl = document.getElementById('list-view');
@@ -15412,13 +15455,10 @@ function attachDisplayModeShortcuts(){
       return;
     }
 
-    if(e.key === 'u' || e.key === 'U' || e.key === 'ع'){
+    // E = تبديل اللغة: إنجليزي ⇄ لغة المتصفح (والعربية لو المتصفح إنجليزي أو لغته غير متاحة)
+    if(e.key === 'e'){
       e.preventDefault();
-      applyLanguage('ar');
-      return;
-    } else if(e.key === 'e' || e.key === 'E' || e.key === 'ث'){
-      e.preventDefault();
-      applyLanguage('en');
+      toggleUiLangQ();
       return;
     }
 
@@ -15485,9 +15525,12 @@ function attachDisplayModeShortcuts(){
       syncCalibShortcut();
       return;
     }
-    // اختصار "[" و"]": الآية السابقة/التالية في التلاوة
-    if(!blockingOverlay && (e.code === 'BracketLeft' || e.key === '[')){ e.preventDefault(); stepAyahShortcut(-1); return; }
-    if(!blockingOverlay && (e.code === 'BracketRight' || e.key === ']')){ e.preventDefault(); stepAyahShortcut(1); return; }
+    // اختصار "[" و"]": حجم الخط (موحّد مع الراديو)
+    if(!blockingOverlay && (e.code === 'BracketLeft' || e.key === '[')){ e.preventDefault(); changeFont(-1); return; }
+    if(!blockingOverlay && (e.code === 'BracketRight' || e.key === ']')){ e.preventDefault(); changeFont(1); return; }
+    // اختصار Shift+←/→: الآية السابقة/التالية في التلاوة (نُقل من [ ])
+    if(!blockingOverlay && e.shiftKey && (e.code === 'ArrowLeft' || e.key === 'ArrowLeft')){ e.preventDefault(); stepAyahShortcut(-1); return; }
+    if(!blockingOverlay && e.shiftKey && (e.code === 'ArrowRight' || e.key === 'ArrowRight')){ e.preventDefault(); stepAyahShortcut(1); return; }
     // اختصار "J" / "ت": فتح تفسير الآية الحالية
     if(!blockingOverlay && (e.code === 'KeyJ' || e.key === 'j' || e.key === 'J' || e.key === 'ت')){ e.preventDefault(); openTafsirShortcut(); return; }
     // اختصار "R" / "ق": تشغيل/إيقاف تكرار الآيات (Repeat)
@@ -15499,11 +15542,11 @@ function attachDisplayModeShortcuts(){
 
     if(e.key === '+' || e.key === '=' || e.key === 'Add'){
       e.preventDefault();
-      changeFont(1);
+      if(typeof nudgeAudioVolume === 'function') nudgeAudioVolume(10);
       return;
     } else if(e.key === '-' || e.key === '_' || e.key === 'Subtract'){
       e.preventDefault();
-      changeFont(-1);
+      if(typeof nudgeAudioVolume === 'function') nudgeAudioVolume(-10);
       return;
     } else if(e.key === 'd' || e.key === 'D'){
       e.preventDefault();
@@ -16100,20 +16143,19 @@ setTimeout(function(){document.querySelectorAll('[data-qrname]').forEach(functio
             <tr><td><kbd>Esc</kbd></td><td data-i18n="shortcut_escape">إغلاق أي نافذة مفتوحة (الإعدادات، الاختصارات، التفسير)</td></tr>
             <tr><td><kbd>/</kbd> / <kbd>F</kbd> / <kbd>ب</kbd></td><td data-i18n="shortcut_search">التركيز على مربع البحث في نص الآيات</td></tr>
             <tr><td><kbd>G</kbd> / <kbd>ل</kbd></td><td data-i18n="shortcut_resume">الانتقال لآخر نقطة قراءة محفوظة</td></tr>
-            <tr><td><kbd>U</kbd> / <kbd>ع</kbd></td><td data-i18n="shortcut_lang_ar">التبديل للغة العربية</td></tr>
-            <tr><td><kbd>E</kbd> / <kbd>ث</kbd></td><td data-i18n="shortcut_lang_en">التبديل للغة الإنجليزية</td></tr>
-            <tr><td><kbd>+</kbd></td><td data-i18n="shortcut_font_up">تكبير خط النص (داخل السورة)</td></tr>
-            <tr><td><kbd>-</kbd></td><td data-i18n="shortcut_font_down">تصغير خط النص (داخل السورة)</td></tr>
+            <tr><td><kbd>E</kbd></td><td data-i18n="shortcut_lang_toggle">تبديل اللغة: عربي ⇄ إنجليزي</td></tr>
+            <tr><td><kbd>[</kbd></td><td data-i18n="shortcut_font_down">تصغير خط النص (داخل السورة)</td></tr>
+            <tr><td><kbd>]</kbd></td><td data-i18n="shortcut_font_up">تكبير خط النص (داخل السورة)</td></tr>
             <tr><td><kbd>D</kbd></td><td data-i18n="shortcut_theme">تبديل الوضع الداكن/الفاتح (داخل السورة)</td></tr>
             <tr><td><kbd>T</kbd></td><td data-i18n="shortcut_tafsir">إظهار/إخفاء التفسير المضمّن (داخل السورة)</td></tr>
             <tr><td><kbd>Space</kbd></td><td data-i18n="shortcut_play_pause">تشغيل/إيقاف تلاوة الآية (داخل السورة)</td></tr>
             <tr><td><kbd>P</kbd> / <kbd>ح</kbd></td><td data-i18n="shortcut_listen">تشغيل/إيقاف الاستماع المتواصل للسورة (داخل السورة)</td></tr>
             <tr><td><kbd>L</kbd> / <kbd>م</kbd></td><td data-i18n="shortcut_loop_surah">تكرار السورة بلا نهاية / إلغاء التكرار (داخل السورة)</td></tr>
-            <tr><td><kbd>[</kbd> / <kbd>]</kbd></td><td data-i18n="shortcut_ayah_step">الآية السابقة / التالية في التلاوة (داخل السورة)</td></tr>
+            <tr><td><kbd>Shift</kbd> + <kbd>←</kbd> / <kbd>→</kbd></td><td data-i18n="shortcut_ayah_step">الآية السابقة / التالية في التلاوة (داخل السورة)</td></tr>
             <tr><td><kbd>J</kbd> / <kbd>ت</kbd></td><td data-i18n="shortcut_tafsir_open">فتح تفسير الآية الحالية (داخل السورة)</td></tr>
             <tr><td><kbd>Z</kbd> / <kbd>ئ</kbd></td><td data-i18n="shortcut_sleep">مؤقت النوم: يتنقل بين 15 / 30 / 60 دقيقة / نهاية السورة / إلغاء (داخل السورة)</td></tr>
             <tr><td><kbd>M</kbd> / <kbd>ة</kbd></td><td data-i18n="shortcut_mute">كتم الصوت / إلغاء الكتم (داخل السورة)</td></tr>
-            <tr><td><kbd>Shift</kbd> + <kbd>↑</kbd> / <kbd>↓</kbd></td><td data-i18n="shortcut_volume">رفع / خفض مستوى الصوت (داخل السورة)</td></tr>
+            <tr><td><kbd>+</kbd> / <kbd>-</kbd></td><td data-i18n="shortcut_volume">رفع / خفض مستوى الصوت (داخل السورة)</td></tr>
             <tr><td><kbd>I</kbd> / <kbd>ه</kbd></td><td data-i18n="shortcut_share_image">مشاركة الآية الحالية كصورة (داخل السورة)</td></tr>
             <tr><td><kbd>N</kbd> / <kbd>ى</kbd></td><td data-i18n="shortcut_note">إضافة/تعديل ملاحظة للآية الحالية (داخل السورة)</td></tr>
             <tr><td><kbd>Home</kbd> / <kbd>End</kbd></td><td data-i18n="shortcut_edges">الانتقال لأول آية / آخر آية (داخل السورة)</td></tr>
