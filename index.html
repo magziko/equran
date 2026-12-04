@@ -10507,7 +10507,7 @@ function aodApplyTransLayout(div, span, btn, open){
     var base=parseFloat(div.getAttribute('data-vsize'))||34;
     var mobSize=Math.max(15,Math.min(18,Math.round(base*0.62)));
     var deskSize=Math.max(16,Math.min(22,Math.round(base*0.62)));
-    var phone=aodIsPhone();
+    var phone=(aodIsPhone() || window.innerWidth<=768);
     var isAr=(aodUiLang()==='ar');
     var lessLabel=AOD_LESS_LABEL[aodUiLang()]||AOD_LESS_LABEL.en;
     var moreLabel=isAr?'المزيد':(AOD_MORE_LABEL[aodUiLang()]||AOD_MORE_LABEL.en);
@@ -10540,6 +10540,24 @@ function aodApplyTransLayout(div, span, btn, open){
     btn.style.margin='0'; btn.textContent=moreLabel;
   }catch(e){}
 }
+// إعادة حساب قص التفسير بعد تحميل الخطوط أو تغيّر مقاس الشاشة
+function aodRefreshTransLayout(){
+  try{
+    var div=document.getElementById('aod-trans'); if(!div) return;
+    var span=div.querySelector('.aod-trans-text'); var btn=document.getElementById('aod-trans-toggle');
+    if(span && btn) aodApplyTransLayout(div, span, btn, !!div.getAttribute('data-exp'));
+  }catch(e){}
+}
+(function(){
+  try{
+    var _t=null;
+    var _run=function(){ clearTimeout(_t); _t=setTimeout(aodRefreshTransLayout, 200); };
+    window.addEventListener('resize', _run);
+    window.addEventListener('orientationchange', _run);
+    if(document.fonts && document.fonts.ready){ document.fonts.ready.then(function(){ setTimeout(aodRefreshTransLayout, 60); }); }
+    [400,1200,2500].forEach(function(ms){ setTimeout(aodRefreshTransLayout, ms); });
+  }catch(e){}
+})();
 function attachAodTranslation(a){
   try{
     var box=document.querySelector('#ayah-of-day-card .aod-text');
@@ -10588,6 +10606,7 @@ function attachAodTranslation(a){
         span.textContent=tafsirHtmlToPlainText(txt);
       }
       aodApplyTransLayout(cur, span, btn, false);
+      [300,1000].forEach(function(ms){ setTimeout(aodRefreshTransLayout, ms); });
     }).catch(function(){});
   }catch(e){}
 }
