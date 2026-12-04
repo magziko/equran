@@ -10534,7 +10534,8 @@ function aodApplyTransLayout(div, span, btn, open){
     span.style.webkitLineClamp='unset';
     var fullRect = span.getBoundingClientRect().height;
     span.style.webkitLineClamp=String(clampN);
-    var over = (span.scrollHeight > span.clientHeight + 2) || (fullRect > clampedRect + 2) || (fullRect === 0 && span.textContent.length > (phone?70:120)) || (span.textContent.length > (phone?90:220));
+    var over = (span.scrollHeight > span.clientHeight + 2) || (fullRect > clampedRect + 2);
+    if(!over && fullRect === 0 && clampedRect === 0) over = span.textContent.length > (phone?90:220);
     btn.style.display = over ? 'inline-block' : 'none';
     btn.style.margin='0'; btn.textContent=moreLabel;
   }catch(e){}
