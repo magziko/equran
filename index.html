@@ -10429,7 +10429,7 @@ function renderAyahOfDayCard(){
 }
 
 // ===== ترجمة آية اليوم تحت الآية بلغة الواجهة: ترجمة منشورة (ليست آلية) =====
-var AOD_MORE_LABEL={ar:'باقي الترجمة',en:'More',de:'Mehr',fr:'Plus',es:'Más',ru:'Ещё',it:'Altro',pt:'Mais',nl:'Meer',pl:'Więcej',uk:'Ще',tr:'Daha fazla',ur:'مزید',fa:'بیشتر',hi:'और',id:'Selengkapnya',zh:'更多',ja:'もっと',ko:'더 보기',vi:'Xem thêm',th:'เพิ่มเติม',sv:'Mer',da:'Mere',no:'Mer',cs:'Více',ro:'Mai mult',hu:'Több',bg:'Още',el:'Περισσότερα',he:'עוד',bn:'আরও',ms:'Lagi',fil:'Higit pa',sq:'Më shumë',bs:'Više',mk:'Повеќе',uz:'Koʻproq',kk:'Көбірек',ta:'மேலும்',te:'మరిన్ని',ml:'കൂടുതൽ',kn:'ಹೆಚ್ಚು',mr:'अधिक',gu:'વધુ',si:'තව',ne:'थप',ps:'نور',my:'ပိုမို',as:'অধিক'};
+var AOD_MORE_LABEL={ar:'باقي التفسير',en:'More',de:'Mehr',fr:'Plus',es:'Más',ru:'Ещё',it:'Altro',pt:'Mais',nl:'Meer',pl:'Więcej',uk:'Ще',tr:'Daha fazla',ur:'مزید',fa:'بیشتر',hi:'और',id:'Selengkapnya',zh:'更多',ja:'もっと',ko:'더 보기',vi:'Xem thêm',th:'เพิ่มเติม',sv:'Mer',da:'Mere',no:'Mer',cs:'Více',ro:'Mai mult',hu:'Több',bg:'Още',el:'Περισσότερα',he:'עוד',bn:'আরও',ms:'Lagi',fil:'Higit pa',sq:'Më shumë',bs:'Više',mk:'Повеќе',uz:'Koʻproq',kk:'Көбірек',ta:'மேலும்',te:'మరిన్ని',ml:'കൂടുതൽ',kn:'ಹೆಚ್ಚು',mr:'अधिक',gu:'વધુ',si:'තව',ne:'थप',ps:'نور',my:'ပိုမို',as:'অধিক'};
 var AOD_LESS_LABEL={ar:'أقل',en:'Less',de:'Weniger',fr:'Moins',es:'Menos',ru:'Меньше',it:'Meno',pt:'Menos',nl:'Minder',pl:'Mniej',uk:'Менше',tr:'Daha az',ur:'کم',fa:'کمتر',hi:'कम',id:'Lebih sedikit',zh:'收起',ja:'閉じる',ko:'접기',vi:'Thu gọn',th:'ย่อ',sv:'Mindre',da:'Mindre',no:'Mindre',cs:'Méně',ro:'Mai puțin',hu:'Kevesebb',bg:'По-малко',el:'Λιγότερα',he:'פחות',bn:'কম',ms:'Kurang',fil:'Mas kaunti',sq:'Më pak',bs:'Manje',mk:'Помалку',uz:'Kamroq',kk:'Азырақ',ta:'குறைவாக',te:'తక్కువ',ml:'കുറവ്',kn:'ಕಡಿಮೆ',mr:'कमी',gu:'ઓછું',si:'අඩු',ne:'कम',ps:'کم',my:'လျော့',as:'কম'};
 function aodUiLang(){
   try{
@@ -10441,7 +10441,8 @@ function aodUiLang(){
 }
 function aodTranslationSlug(){
   var lang=aodUiLang();
-  if(lang==='ar') return '';
+  // العربي: التفسير الميسر (نفس المصدر الافتراضي في الموقع) بدل سطر الترجمة
+  if(lang==='ar') return (typeof TAFSIR_DEFAULT_SLUG!=='undefined' && TAFSIR_DEFAULT_SLUG) || '';
   if(lang==='en') return 'eng-ummmuhammad';
   return (typeof UI_LANGS!=='undefined' && UI_LANGS[lang] && UI_LANGS[lang].s) || '';
 }
@@ -10488,7 +10489,7 @@ function attachAodTranslation(a){
     var slug=aodTranslationSlug();
     if(!slug || !a) return;
     var lang=aodUiLang();
-    var rtl=!!(typeof UI_LANGS!=='undefined' && UI_LANGS[lang] && UI_LANGS[lang].rtl);
+    var rtl=(lang==='ar')||!!(typeof UI_LANGS!=='undefined' && UI_LANGS[lang] && UI_LANGS[lang].rtl);
     var verseEl=box;
     var verseFS=parseFloat(getComputedStyle(verseEl).fontSize)||34;
     var verseSize=Math.max(14,Math.min(verseFS,34));
