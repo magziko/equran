@@ -10442,9 +10442,59 @@ function aodUiLang(){
 function aodTranslationSlug(){
   var lang=aodUiLang();
   // العربي: التفسير الميسر (نفس المصدر الافتراضي في الموقع) بدل سطر الترجمة
-  if(lang==='ar') return (typeof TAFSIR_DEFAULT_SLUG!=='undefined' && TAFSIR_DEFAULT_SLUG) || '';
+  if(lang==='ar') return aodTafsirSlug();
   if(lang==='en') return 'eng-ummmuhammad';
   return (typeof UI_LANGS!=='undefined' && UI_LANGS[lang] && UI_LANGS[lang].s) || '';
+}
+function aodTafsirPlainText(raw){
+  try{
+    var html=String(raw).replace(/<\s*br\s*\/?>/gi,'\n').replace(/<\/(p|div|li|h[1-6])>/gi,'\n');
+    var txt=html;
+    try{
+      var doc=new DOMParser().parseFromString(html,'text/html');
+      txt=doc.body?doc.body.textContent:html;
+    }catch(e){ txt=html.replace(/<[^>]*>/g,' '); }
+    txt=String(txt)
+      .replace(/\uFDFA/g,'صلى الله عليه وسلم')
+      .replace(/\uFDFB/g,'جل جلاله')
+      .replace(/\u0610|\u0611|\u0612|\u0613|\u0614|\u0615/g,'')
+      .replace(/[ \t]+/g,' ').replace(/\s*•\s*/g,'\n• ').replace(/\n{2,}/g,'\n').trim();
+    return txt;
+  }catch(e){ return String(raw||''); }
+}
+// تفسير آية اليوم: اختيار المستخدم من الإعدادات، وإلا المختصر (أقصر من الميسر)
+function aodTafsirSlug(){
+  var v='';
+  try{ v=window.localStorage.getItem('aodTafsirSlug')||''; }catch(e){}
+  if(v && typeof TAFSIR_SOURCES_LIST!=='undefined' && TAFSIR_SOURCES_LIST.some(function(x){return x.slug===v;})) return v;
+  return 'ar-tafsir-al-mukhtasar';
+}
+function aodSettingsLabel(){
+  var l=aodUiLang();
+  var m={ar:'تفسير آية اليوم',en:'Ayah of the Day tafsir',de:'Tafsir der Aya des Tages',fr:'Tafsir de l’aya du jour',es:'Tafsir de la aya del día',ru:'Тафсир аята дня',tr:'Günün ayeti tefsiri',ur:'آیتِ یوم کی تفسیر',id:'Tafsir ayat hari ini',pt:'Tafsir do ayah do dia',it:'Tafsir dell’aya del giorno',nl:'Tafsir van de aya van de dag'};
+  var base=m[l]||m.en; return l==='ar'?base:(base+' (Arabic)');
+}
+// قائمة اختيار التفسير في قسم «التفسير والترجمة»
+function aodBuildSettingsSelect(){
+  try{
+    if(document.getElementById('aod-tafsir-row')) { var lb=document.getElementById('aod-tafsir-label'); if(lb) lb.textContent=aodSettingsLabel(); return; }
+    var host=document.getElementById('control-group-tafsir');
+    if(!host || typeof TAFSIR_SOURCES_LIST==='undefined') return;
+    var row=document.createElement('div'); row.className='tafsir-source-row'; row.id='aod-tafsir-row';
+    var lab=document.createElement('span'); lab.className='label'; lab.id='aod-tafsir-label'; lab.textContent=aodSettingsLabel();
+    var sel=document.createElement('select'); sel.id='aod-tafsir-select'; sel.className='font-select';
+    sel.style.cssText='max-width:100%;';
+    var cur=aodTafsirSlug();
+    TAFSIR_SOURCES_LIST.filter(function(x){ return x.slug.indexOf('en-')!==0 && x.slug!=='al-muyassar-fi-al-gharib'; }).forEach(function(x){
+      var o=document.createElement('option'); o.value=x.slug; o.textContent=x.name; if(x.slug===cur) o.selected=true; sel.appendChild(o);
+    });
+    sel.onchange=function(ev){
+      var v=(this&&this.value)||(ev&&ev.target&&ev.target.value)||sel.value||'';
+      try{ window.localStorage.setItem('aodTafsirSlug',v); }catch(e){}
+      try{ if(typeof renderAyahOfDayCard==='function') renderAyahOfDayCard(); }catch(e){}
+    };
+    row.appendChild(lab); row.appendChild(sel); host.appendChild(row);
+  }catch(e){}
 }
 function aodIsPhone(){
   try{ return /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'') || window.innerWidth<=600; }catch(e){ return false; }
@@ -10456,26 +10506,31 @@ function aodApplyTransLayout(div, span, btn, open){
     if(!div || !span || !btn) return;
     var base=parseFloat(div.getAttribute('data-vsize'))||34;
     var mobSize=Math.max(13,Math.round(base*0.68));
-    if(!aodIsPhone()){
+    var phone=aodIsPhone();
+    var isAr=(aodUiLang()==='ar');
+    var lessLabel=AOD_LESS_LABEL[aodUiLang()]||AOD_LESS_LABEL.en;
+    var moreLabel=(!phone && isAr)?'المزيد':(AOD_MORE_LABEL[aodUiLang()]||AOD_MORE_LABEL.en);
+    // الترجمة في اللغات الأخرى على الكمبيوتر: كاملة بدون زر
+    if(!phone && !isAr){
       div.style.display='block';
       div.style.fontSize=base+'px';
       span.style.display='block'; span.style.webkitLineClamp='unset'; span.style.overflow='visible';
       btn.style.display='none';
       return;
     }
-    div.style.fontSize=mobSize+'px';
+    div.style.fontSize=(phone?mobSize:base)+'px';
     if(open){
       div.style.display='block';
       span.style.display='block'; span.style.webkitLineClamp='unset'; span.style.overflow='visible';
-      btn.style.display='block'; btn.style.margin='4px auto 0';
-      btn.textContent=AOD_LESS_LABEL[aodUiLang()]||AOD_LESS_LABEL.en;
+      btn.style.display='block'; btn.style.margin='6px auto 0';
+      btn.textContent=lessLabel;
       return;
     }
     div.style.display='flex'; div.style.alignItems='flex-start'; div.style.gap='8px';
-    span.style.display='-webkit-box'; span.style.webkitLineClamp='3'; span.style.webkitBoxOrient='vertical'; span.style.overflow='hidden';
+    span.style.display='-webkit-box'; span.style.webkitLineClamp=(phone?'3':'6'); span.style.webkitBoxOrient='vertical'; span.style.overflow='hidden';
     var over = span.scrollHeight > span.clientHeight + 2;
     btn.style.display = over ? 'inline-block' : 'none';
-    btn.style.margin='0'; btn.textContent=AOD_MORE_LABEL[aodUiLang()]||AOD_MORE_LABEL.en;
+    btn.style.margin='0'; btn.textContent=moreLabel;
   }catch(e){}
 }
 function attachAodTranslation(a){
@@ -10497,9 +10552,12 @@ function attachAodTranslation(a){
     div.id='aod-trans'; div.className='aod-trans';
     div.setAttribute('dir', rtl?'rtl':'ltr');
     div.style.cssText='margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);font-size:'+verseSize+'px;line-height:1.65;color:var(--text);font-weight:400;text-align:center;';
+    div.style.wordBreak='normal'; div.style.overflowWrap='normal';
     div.setAttribute('data-vsize',String(verseSize));
+    if(lang==='ar'){ div.style.fontFamily="'Cairo', system-ui, sans-serif"; div.style.lineHeight='1.9'; }
     var span=document.createElement('span');
     span.className='aod-trans-text'; span.style.flex='1 1 auto'; span.style.minWidth='0';
+    span.style.wordBreak='normal'; span.style.overflowWrap='normal';
     var btn=document.createElement('button');
     btn.type='button'; btn.id='aod-trans-toggle';
     btn.style.cssText='display:none;padding:3px 9px;border:1px solid var(--border);background:transparent;color:var(--accent-soft,var(--accent));font-size:12.5px;font-weight:700;cursor:pointer;border-radius:9px;white-space:nowrap;';
@@ -10508,16 +10566,29 @@ function attachAodTranslation(a){
     div.setAttribute('data-aod-trans', token);
     div.appendChild(span); box.appendChild(div); box.appendChild(btn);
     fetchTafsirTextForShare(slug, a.surahId, a.ayahId).then(function(txt){
+      if(txt) return txt;
+      var fb='ar-tafsir-al-mukhtasar';
+      if(slug!==fb) return fetchTafsirTextForShare(fb, a.surahId, a.ayahId);
+      return null;
+    }).then(function(txt){
       var cur=document.getElementById('aod-trans');
       if(!cur || cur.getAttribute('data-aod-trans')!==token || !txt) return;
-      span.textContent=tafsirHtmlToPlainText(txt);
+      if(lang==='ar'){
+        span.textContent=aodTafsirPlainText(txt);
+        span.style.whiteSpace='pre-line';
+      }else{
+        span.textContent=tafsirHtmlToPlainText(txt);
+      }
       aodApplyTransLayout(cur, span, btn, false);
     }).catch(function(){});
   }catch(e){}
 }
 try{
+  document.addEventListener('DOMContentLoaded',function(){ try{ aodBuildSettingsSelect(); }catch(e){} });
+  setTimeout(function(){ try{ aodBuildSettingsSelect(); }catch(e){} },2500);
   var _aodLangObs=new MutationObserver(function(){
     try{ if(typeof renderAyahOfDayCard==='function') renderAyahOfDayCard(); }catch(e){}
+    try{ aodBuildSettingsSelect(); }catch(e){}
   });
   _aodLangObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-ui-lang','data-lang','lang']});
 }catch(e){}
