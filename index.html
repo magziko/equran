@@ -16089,10 +16089,10 @@ setTimeout(function(){document.querySelectorAll('[data-qrname]').forEach(functio
         <div data-tab="videos" class="control-group settings-section-heading settings-more-heading" id="videos-section-heading"><span class="label" data-i18n="settings_sec_videos">فيديوهات الشرح والتعريف</span></div>
         <div data-tab="videos" class="control-group settings-card" id="app-video-group">
           <span class="label" data-i18n="vid_eq_label">🎬 فيديو تطبيق القرآن الكريم</span>
-          <button type="button" class="offline-dl-btn primary" onclick="window.open('https://youtu.be/btrQq1XkHSo','_blank','noopener');">
+          <button type="button" class="offline-dl-btn primary" onclick="openEqAppVideo('desk')">
             <span data-i18n="app_video_btn">🎬 شاهد فيديو التطبيق</span>
           </button>
-          <button type="button" class="offline-dl-btn primary" onclick="window.open('https://youtube.com/shorts/wnNuARNPveM','_blank','noopener');" style="margin-top:6px;">
+          <button type="button" class="offline-dl-btn primary" onclick="openEqAppVideo('short')" style="margin-top:6px;">
             <span data-i18n="app_video_short_btn">📱 فيديو قصير (شورت)</span>
           </button>
           <div class="settings-modal-note" data-i18n="app_video_note">شاهد فيديو تعريفي بتطبيق القرآن الكريم قراءة واستماع على يوتيوب.</div>
@@ -16103,6 +16103,32 @@ setTimeout(function(){document.querySelectorAll('[data-qrname]').forEach(functio
             <span data-i18n="radio_video_btn">🎬 شاهد فيديو تطبيق الراديو</span>
           </button>
         </div>
+        <script>
+        (function(){
+          /* Same two app-video buttons, language-aware links.
+             UI language picks the video; a phone always gets the Short.
+             Languages without their own links keep the original behaviour. */
+          var EQ_APP_VIDEOS={
+            de:{desk:'https://youtu.be/Vk8KczzVgfg',short:'https://youtube.com/shorts/k0eOrWtoD14'},
+            fr:{desk:'https://youtu.be/v4xDvx4H3TE',short:'https://youtube.com/shorts/ibXM9Mm6IUI'},
+            /* es: Short live; desk filled when the Spanish desktop film is uploaded (desktop opens the Short until then) */
+            es:{desk:'',short:'https://youtube.com/shorts/bZawzIY4yK4'}
+          };
+          var EQ_APP_VIDEO_DEFAULT={desk:'https://youtu.be/btrQq1XkHSo',short:'https://youtube.com/shorts/wnNuARNPveM'};
+          function eqLang(){try{var d=document.documentElement;var l=d.getAttribute('data-ui-lang')||d.getAttribute('lang')||'';if(!l)l=(navigator.language||'en');return String(l).toLowerCase().split('-')[0];}catch(e){return 'en';}}
+          function eqIsPhone(){return /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'')||window.innerWidth<=600;}
+          window.openEqAppVideo=function(kind){
+            kind=(kind==='short')?'short':'desk';
+            var v=EQ_APP_VIDEOS[eqLang()];
+            var url;
+            if(!v){url=EQ_APP_VIDEO_DEFAULT[kind];}
+            else if(eqIsPhone()){url=v.short||v.desk;}
+            else{url=(kind==='short')?(v.short||EQ_APP_VIDEO_DEFAULT.short):(v.desk||v.short);}
+            if(!url)url=EQ_APP_VIDEO_DEFAULT[kind];
+            window.open(url,'_blank','noopener');
+          };
+        })();
+        </script>
         <div data-tab="more" class="control-group settings-section-heading settings-more-heading" id="tools-section-heading"><span class="label" data-i18n="settings_sec_tools">الطباعة والاختصارات</span></div>
         <div data-tab="more" class="control-group settings-card" id="print-group">
           <button type="button" class="offline-dl-btn primary" onclick="printCurrentView()">
