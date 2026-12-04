@@ -10425,8 +10425,101 @@ function renderAyahOfDayCard(){
       </div>
     </div>
   `;
+  try{ attachAodTranslation(a); }catch(e){}
 }
 
+// ===== ترجمة آية اليوم تحت الآية بلغة الواجهة: ترجمة منشورة (ليست آلية) =====
+var AOD_MORE_LABEL={ar:'باقي الترجمة',en:'More',de:'Mehr',fr:'Plus',es:'Más',ru:'Ещё',it:'Altro',pt:'Mais',nl:'Meer',pl:'Więcej',uk:'Ще',tr:'Daha fazla',ur:'مزید',fa:'بیشتر',hi:'और',id:'Selengkapnya',zh:'更多',ja:'もっと',ko:'더 보기',vi:'Xem thêm',th:'เพิ่มเติม',sv:'Mer',da:'Mere',no:'Mer',cs:'Více',ro:'Mai mult',hu:'Több',bg:'Още',el:'Περισσότερα',he:'עוד',bn:'আরও',ms:'Lagi',fil:'Higit pa',sq:'Më shumë',bs:'Više',mk:'Повеќе',uz:'Koʻproq',kk:'Көбірек',ta:'மேலும்',te:'మరిన్ని',ml:'കൂടുതൽ',kn:'ಹೆಚ್ಚು',mr:'अधिक',gu:'વધુ',si:'තව',ne:'थप',ps:'نور',my:'ပိုမို',as:'অধিক'};
+var AOD_LESS_LABEL={ar:'أقل',en:'Less',de:'Weniger',fr:'Moins',es:'Menos',ru:'Меньше',it:'Meno',pt:'Menos',nl:'Minder',pl:'Mniej',uk:'Менше',tr:'Daha az',ur:'کم',fa:'کمتر',hi:'कम',id:'Lebih sedikit',zh:'收起',ja:'閉じる',ko:'접기',vi:'Thu gọn',th:'ย่อ',sv:'Mindre',da:'Mindre',no:'Mindre',cs:'Méně',ro:'Mai puțin',hu:'Kevesebb',bg:'По-малко',el:'Λιγότερα',he:'פחות',bn:'কম',ms:'Kurang',fil:'Mas kaunti',sq:'Më pak',bs:'Manje',mk:'Помалку',uz:'Kamroq',kk:'Азырақ',ta:'குறைவாக',te:'తక్కువ',ml:'കുറവ്',kn:'ಕಡಿಮೆ',mr:'कमी',gu:'ઓછું',si:'අඩු',ne:'कम',ps:'کم',my:'လျော့',as:'কম'};
+function aodUiLang(){
+  try{
+    var d=document.documentElement;
+    var ui=d.getAttribute('data-ui-lang');
+    if(ui) return ui;
+    return d.getAttribute('data-lang')||'ar';
+  }catch(e){ return 'ar'; }
+}
+function aodTranslationSlug(){
+  var lang=aodUiLang();
+  if(lang==='ar') return '';
+  if(lang==='en') return 'eng-ummmuhammad';
+  return (typeof UI_LANGS!=='undefined' && UI_LANGS[lang] && UI_LANGS[lang].s) || '';
+}
+function aodIsPhone(){
+  try{ return /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'') || window.innerWidth<=600; }catch(e){ return false; }
+}
+// الموبايل: أول سطر من الترجمة وجنبه زر "المزيد"، وبعد الضغط تظهر الترجمة كاملة.
+// الكمبيوتر: الترجمة كاملة تحت الآية بنفس حجم خط الآية.
+function aodApplyTransLayout(div, span, btn, open){
+  try{
+    if(!div || !span || !btn) return;
+    var base=parseFloat(div.getAttribute('data-vsize'))||34;
+    var mobSize=Math.max(13,Math.round(base*0.68));
+    if(!aodIsPhone()){
+      div.style.display='block';
+      div.style.fontSize=base+'px';
+      span.style.display='block'; span.style.webkitLineClamp='unset'; span.style.overflow='visible';
+      btn.style.display='none';
+      return;
+    }
+    div.style.fontSize=mobSize+'px';
+    if(open){
+      div.style.display='block';
+      span.style.display='block'; span.style.webkitLineClamp='unset'; span.style.overflow='visible';
+      btn.style.display='block'; btn.style.margin='4px auto 0';
+      btn.textContent=AOD_LESS_LABEL[aodUiLang()]||AOD_LESS_LABEL.en;
+      return;
+    }
+    div.style.display='flex'; div.style.alignItems='flex-start'; div.style.gap='8px';
+    span.style.display='-webkit-box'; span.style.webkitLineClamp='3'; span.style.webkitBoxOrient='vertical'; span.style.overflow='hidden';
+    var over = span.scrollHeight > span.clientHeight + 2;
+    btn.style.display = over ? 'inline-block' : 'none';
+    btn.style.margin='0'; btn.textContent=AOD_MORE_LABEL[aodUiLang()]||AOD_MORE_LABEL.en;
+  }catch(e){}
+}
+function attachAodTranslation(a){
+  try{
+    var box=document.querySelector('#ayah-of-day-card .aod-text');
+    if(!box) return;
+    ['aod-trans','aod-trans-toggle'].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el && el.parentNode) el.parentNode.removeChild(el);
+    });
+    var slug=aodTranslationSlug();
+    if(!slug || !a) return;
+    var lang=aodUiLang();
+    var rtl=!!(typeof UI_LANGS!=='undefined' && UI_LANGS[lang] && UI_LANGS[lang].rtl);
+    var verseEl=box;
+    var verseFS=parseFloat(getComputedStyle(verseEl).fontSize)||34;
+    var verseSize=Math.max(14,Math.min(verseFS,34));
+    var div=document.createElement('div');
+    div.id='aod-trans'; div.className='aod-trans';
+    div.setAttribute('dir', rtl?'rtl':'ltr');
+    div.style.cssText='margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);font-size:'+verseSize+'px;line-height:1.65;color:var(--text);font-weight:400;text-align:center;';
+    div.setAttribute('data-vsize',String(verseSize));
+    var span=document.createElement('span');
+    span.className='aod-trans-text'; span.style.flex='1 1 auto'; span.style.minWidth='0';
+    var btn=document.createElement('button');
+    btn.type='button'; btn.id='aod-trans-toggle';
+    btn.style.cssText='display:none;padding:3px 9px;border:1px solid var(--border);background:transparent;color:var(--accent-soft,var(--accent));font-size:12.5px;font-weight:700;cursor:pointer;border-radius:9px;white-space:nowrap;';
+    btn.onclick=function(){ aodApplyTransLayout(div, span, btn, !div.getAttribute('data-exp')); if(div.getAttribute('data-exp')) div.removeAttribute('data-exp'); else div.setAttribute('data-exp','1'); };
+    var token=slug+':'+a.surahId+':'+a.ayahId;
+    div.setAttribute('data-aod-trans', token);
+    div.appendChild(span); box.appendChild(div); box.appendChild(btn);
+    fetchTafsirTextForShare(slug, a.surahId, a.ayahId).then(function(txt){
+      var cur=document.getElementById('aod-trans');
+      if(!cur || cur.getAttribute('data-aod-trans')!==token || !txt) return;
+      span.textContent=tafsirHtmlToPlainText(txt);
+      aodApplyTransLayout(cur, span, btn, false);
+    }).catch(function(){});
+  }catch(e){}
+}
+try{
+  var _aodLangObs=new MutationObserver(function(){
+    try{ if(typeof renderAyahOfDayCard==='function') renderAyahOfDayCard(); }catch(e){}
+  });
+  _aodLangObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-ui-lang','data-lang','lang']});
+}catch(e){}
 // يتنقل خطوة واحدة للأمام (+1) أو للخلف (-1) عبر كل آيات القرآن بالترتيب،
 // ويلف تلقائيًا من آخر آية لأول آية والعكس
 function navigateAyahOfDay(direction){
