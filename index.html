@@ -2679,7 +2679,7 @@ window.quranDataPromise = new Promise(function(resolve, reject){
     .aod-card{ padding:10px 12px; }
     .aod-head{ margin-bottom:4px; }
     .aod-text{ line-height:2; padding:2px 2px 8px; }
-    .aod-text.ayah-text{ font-size:20px !important; line-height:2 !important; }
+    .aod-text.ayah-text{ font-size:26px !important; line-height:1.95 !important; }
     .aod-footer{ padding-top:6px; }
   }
   /* ---------- Repeat dialog: speed, share, memorized prompt ---------- */
@@ -10505,20 +10505,21 @@ function aodApplyTransLayout(div, span, btn, open){
   try{
     if(!div || !span || !btn) return;
     var base=parseFloat(div.getAttribute('data-vsize'))||34;
-    var mobSize=Math.max(13,Math.round(base*0.68));
+    var mobSize=Math.max(15,Math.min(18,Math.round(base*0.62)));
+    var deskSize=Math.max(16,Math.min(22,Math.round(base*0.62)));
     var phone=aodIsPhone();
     var isAr=(aodUiLang()==='ar');
     var lessLabel=AOD_LESS_LABEL[aodUiLang()]||AOD_LESS_LABEL.en;
-    var moreLabel=(!phone && isAr)?'المزيد':(AOD_MORE_LABEL[aodUiLang()]||AOD_MORE_LABEL.en);
+    var moreLabel=isAr?'المزيد':(AOD_MORE_LABEL[aodUiLang()]||AOD_MORE_LABEL.en);
     // الترجمة في اللغات الأخرى على الكمبيوتر: كاملة بدون زر
     if(!phone && !isAr){
       div.style.display='block';
-      div.style.fontSize=base+'px';
+      div.style.fontSize=deskSize+'px';
       span.style.display='block'; span.style.webkitLineClamp='unset'; span.style.overflow='visible';
       btn.style.display='none';
       return;
     }
-    div.style.fontSize=(phone?mobSize:base)+'px';
+    div.style.fontSize=(phone?mobSize:deskSize)+'px';
     if(open){
       div.style.display='block';
       span.style.display='block'; span.style.webkitLineClamp='unset'; span.style.overflow='visible';
@@ -10527,8 +10528,13 @@ function aodApplyTransLayout(div, span, btn, open){
       return;
     }
     div.style.display='flex'; div.style.alignItems='flex-start'; div.style.gap='8px';
-    span.style.display='-webkit-box'; span.style.webkitLineClamp=(phone?'3':'6'); span.style.webkitBoxOrient='vertical'; span.style.overflow='hidden';
-    var over = span.scrollHeight > span.clientHeight + 2;
+    var clampN = phone?2:3;
+    span.style.display='-webkit-box'; span.style.webkitBoxOrient='vertical'; span.style.overflow='hidden'; span.style.webkitLineClamp=String(clampN);
+    var clampedRect = span.getBoundingClientRect().height;
+    span.style.webkitLineClamp='unset';
+    var fullRect = span.getBoundingClientRect().height;
+    span.style.webkitLineClamp=String(clampN);
+    var over = (span.scrollHeight > span.clientHeight + 2) || (fullRect > clampedRect + 2) || (fullRect === 0 && span.textContent.length > (phone?70:120)) || (span.textContent.length > (phone?90:220));
     btn.style.display = over ? 'inline-block' : 'none';
     btn.style.margin='0'; btn.textContent=moreLabel;
   }catch(e){}
@@ -10548,10 +10554,11 @@ function attachAodTranslation(a){
     var verseEl=box;
     var verseFS=parseFloat(getComputedStyle(verseEl).fontSize)||34;
     var verseSize=Math.max(14,Math.min(verseFS,34));
+    var transSize=Math.max(15,Math.min(21,Math.round(verseSize*0.62)));
     var div=document.createElement('div');
     div.id='aod-trans'; div.className='aod-trans';
     div.setAttribute('dir', rtl?'rtl':'ltr');
-    div.style.cssText='margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);font-size:'+verseSize+'px;line-height:1.65;color:var(--text);font-weight:400;text-align:center;';
+    div.style.cssText='margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);font-size:'+transSize+'px;line-height:1.75;color:var(--text);font-weight:400;text-align:center;';
     div.style.wordBreak='normal'; div.style.overflowWrap='normal';
     div.setAttribute('data-vsize',String(verseSize));
     if(lang==='ar'){ div.style.fontFamily="'Cairo', system-ui, sans-serif"; div.style.lineHeight='1.9'; }
