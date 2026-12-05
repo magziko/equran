@@ -3859,12 +3859,12 @@ function getResumePosition(){
 
 function trailAgo(ts){
   const m = Math.max(0, Math.round((Date.now() - (ts || 0)) / 60000));
-  if(m < 1) return offT('الآن', 'just now');
-  if(m < 60) return offT(`منذ ${m} د`, `${m}m ago`);
+  if(m < 1) return t('time_just_now');
+  if(m < 60) return tf('time_minutes_ago', {v1: m});
   const h = Math.round(m / 60);
-  if(h < 24) return offT(`منذ ${h} ساعة`, `${h}h ago`);
+  if(h < 24) return tf('time_hours_ago', {v1: h});
   const d = Math.round(h / 24);
-  return offT(`منذ ${d} يوم`, `${d}d ago`);
+  return tf('time_days_ago', {v1: d});
 }
 
 /* ---------- ربط المواضع بالختمة: حساب مكان الموضع بوحدة الخطة (صفحة/جزء/حزب) ---------- */
@@ -3962,7 +3962,7 @@ function renderTrailSheet(){
       planRow.style.display = '';
       planRow.innerHTML = `<label for="trail-plan-select">${t('trail_plan_label')}</label>
         <select id="trail-plan-select" onchange="trailPlanChanged(this.value)">
-          ${plans.map((p, i) => `<option value="${trailEsc(p.id)}"${plan && plan.id === p.id ? ' selected' : ''}>${offT('ختمة', 'Khatma')} ${i + 1} — ${khatmaUnitLabel(p.unit)} (${trailRoundUnits(p.unit, p.completed)}/${KHATMA_UNIT_TOTALS[p.unit]})</option>`).join('')}
+          ${plans.map((p, i) => `<option value="${trailEsc(p.id)}"${plan && plan.id === p.id ? ' selected' : ''}>${t('khatma_word')} ${i + 1} — ${khatmaUnitLabel(p.unit)} (${trailRoundUnits(p.unit, p.completed)}/${KHATMA_UNIT_TOTALS[p.unit]})</option>`).join('')}
           <option value="none"${trailPlanId === 'none' ? ' selected' : ''}>${t('trail_plan_none')}</option>
         </select>`;
     }
@@ -4710,11 +4710,11 @@ function renderReadingAyahCard(idPrefix, surahId, ayahId, surahName, text){
     <div class="ayah-card${fav ? ' is-saved' : ''}" id="${cardId}" data-ayah="${ayahId}" data-surah="${surahId}" tabindex="0" role="group" aria-label="${escapeHtml(ariaLabel)}" onclick="playAyahAudio(${surahId}, ${ayahId}, '${cardId}')" onkeydown="if((event.key==='Enter'||event.key===' ')&&event.target===this){event.preventDefault(); this.click();}" title="${t('tap_to_listen')} ${getReciterName()}">
       <div class="ayah-text" style="font-size:${fontSize}px;" onclick="event.stopPropagation(); toggleAyahReveal(this)">${renderAyahTextSpans(text)}</div>
       <div class="ayah-meta">
-        <div class="ayah-num-badge" role="button" tabindex="0" title="${escapeHtml(offT('اضغط: تشغيل من هذه الآية حتى نهاية السورة والسور التالية — اضغط مطوّلًا: تكرار السورة كاملة', 'Tap: play from this ayah onward — Long-press: repeat the whole surah'))}" aria-label="${escapeHtml(offT('تشغيل من الآية', 'Play from ayah') + ' ' + ayahId + ' ' + offT('من سورة', 'of surah') + ' ' + surahName + ' ' + offT('حتى نهاية السورة', 'to the end of the surah'))}" onclick="event.stopPropagation(); playFromAyahNumber(${surahId}, ${ayahId}, '${cardId}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();playFromAyahNumber(${surahId}, ${ayahId}, '${cardId}');}">
+        <div class="ayah-num-badge" role="button" tabindex="0" title="${escapeHtml(t('ayah_card_tap_hint'))}" aria-label="${escapeHtml(t('ayah_card_play_from') + ' ' + ayahId + ' ' + t('ayah_card_of_surah') + ' ' + surahName + ' ' + t('ayah_card_to_end'))}" onclick="event.stopPropagation(); playFromAyahNumber(${surahId}, ${ayahId}, '${cardId}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();playFromAyahNumber(${surahId}, ${ayahId}, '${cardId}');}">
           <span class="ayah-num-badge__num">${ayahId}</span>
           <svg class="ayah-num-badge__play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
         </div>
-        ${isSajdaAyah(surahId, ayahId) ? `<span class="ayah-sajda-chip" onclick="event.stopPropagation()" title="${escapeHtml(offT('موضع سجدة التلاوة', 'Sajdah (prostration of recitation) verse'))}">۩ ${escapeHtml(offT('سجدة', 'Sajdah'))}</span>` : ''}
+        ${isSajdaAyah(surahId, ayahId) ? `<span class="ayah-sajda-chip" onclick="event.stopPropagation()" title="${escapeHtml(t('ayah_sajda_verse'))}">۩ ${escapeHtml(t('ayah_sajda'))}</span>` : ''}
                 <button class="ayah-bookmark-btn${fav ? ' active' : ''}" onclick="event.stopPropagation(); toggleBookmark(${surahId}, ${ayahId}, '${surahName}')" title="${t('add_to_favorites')}" aria-label="${escapeHtml((fav ? t('remove_from_favorites') : t('add_to_favorites')) + ' — ' + ayahRef)}" aria-pressed="${fav ? 'true' : 'false'}">
           <svg viewBox="0 0 24 24" fill="${fav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
         </button>
@@ -5132,12 +5132,12 @@ function renderShareSrcSelect(){
   const isEn = document.documentElement.getAttribute('data-lang') === 'en';
   const nm = x => isEn ? (x.nameEn || x.name) : x.name;
   const opt = x => `<option value="${x.slug}">${nm(x)}</option>`;
-  sel.innerHTML = `<optgroup label="${isEn ? 'Translation of Meanings' : 'ترجمة المعاني'}">${TRANSLATION_SOURCES_LIST.map(opt).join('')}</optgroup>` +
-    `<optgroup label="${isEn ? 'Tafsir' : 'التفسير'}">${TAFSIR_SOURCES_LIST.map(opt).join('')}</optgroup>`;
+  sel.innerHTML = `<optgroup label="${t('ui_translation_of_meanings')}">${TRANSLATION_SOURCES_LIST.map(opt).join('')}</optgroup>` +
+    `<optgroup label="${t('ui_tafsir')}">${TAFSIR_SOURCES_LIST.map(opt).join('')}</optgroup>`;
   const cur = getShareImageSrc() || getSelectedTafsirSlugs()[0] || TAFSIR_DEFAULT_SLUG;
   sel.value = cur;
   const lbl = document.getElementById('share-range-src-label');
-  if(lbl) lbl.textContent = offT('اللغة / التفسير على الصورة', 'Language / tafsir on the image');
+  if(lbl) lbl.textContent = t('share_image_lang_tafsir');
 }
 function onShareSrcChange(v){
   try{ localStorage.setItem('shareImageSrc', v); }catch(e){}
@@ -5165,7 +5165,7 @@ function renderShareTafsirSources(){
   const isEn = document.documentElement.getAttribute('data-lang') === 'en';
   const title = document.createElement('div');
   title.className = 'share-tafsir-sources-title';
-  title.textContent = offT('اختر التفسير الذي يظهر في الصورة:', 'Choose which tafsir appears in the image:');
+  title.textContent = t('share_image_choose_tafsir');
   box.appendChild(title);
   selected.forEach(slug => {
     const info = getSourceInfo(slug);
@@ -5342,7 +5342,7 @@ async function generateAyahImage(surahId, fromAyah, toAyah, surahName){
   const quranFontName = getQuranFontFamilyForCanvas();
   const isEn = document.documentElement.getAttribute('data-lang') === 'en';
   const refLabel = isRange
-    ? `${t('surah_word')} ${surahRefName(surah)} — ${isEn ? 'Ayahs' : 'الآيات'} ${fromAyah}–${toAyah}`
+    ? `${t('surah_word')} ${surahRefName(surah)} — ${t('ui_ayahs')} ${fromAyah}–${toAyah}`
     : `${t('surah_word')} ${surahRefName(surah)} — ${t('ayah_word')} ${ayahId}`;
 
   // نجيب التفسير/الترجمة المختار (لو الخيار مفعّل) بالتوازي، وأي مصدر يفشل نتجاهله بهدوء
@@ -5473,7 +5473,7 @@ async function generateAyahImage(surahId, fromAyah, toAyah, surahName){
     photoImg = await loadSharePhoto(getShareImagePhoto());
     if(!photoImg){
       design = 'mushaf'; // تعذّر تحميل الصورة (لا اتصال مثلًا): نرجع لتصميم المصحف بدل أن تفشل المشاركة
-      showShortcutToast(offT('تعذّر تحميل الصورة، استُخدم تصميم المصحف', 'Could not load the photo — used the mushaf design'));
+      showShortcutToast(t('share_image_photo_failed'));
     }
   }
   const theme = SHARE_THEMES[design] || SHARE_THEMES.mushaf;
@@ -5864,11 +5864,11 @@ function buildTafsirMultiselectPanelHTML(){
     const name = isEn ? (src.nameEn || src.name) : src.name;
     return `<label class="tafsir-ms-option"><input type="checkbox" value="${src.slug}"${checked} onchange="onTafsirMultiselectToggle(this)"><span>${name}</span></label>`;
   }
-  const tafsirGroup = `<div class="tafsir-ms-group-label">${isEn ? 'Tafsir & Word Meanings' : 'التفسير ومعاني الكلمات'}</div>` + TAFSIR_SOURCES_LIST.map(optionRow).join('');
-  const translationGroup = `<div class="tafsir-ms-group-label">${isEn ? 'Translation of Meanings' : 'ترجمة المعاني'}</div>` + TRANSLATION_SOURCES_LIST.map(optionRow).join('');
+  const tafsirGroup = `<div class="tafsir-ms-group-label">${t('ui_tafsir_and_words')}</div>` + TAFSIR_SOURCES_LIST.map(optionRow).join('');
+  const translationGroup = `<div class="tafsir-ms-group-label">${t('ui_translation_of_meanings')}</div>` + TRANSLATION_SOURCES_LIST.map(optionRow).join('');
   const actions = `<div class="tafsir-ms-actions">` +
-    `<button type="button" onclick="selectAllTafsirSources()">${isEn ? 'Select all' : 'تحديد الكل'}</button>` +
-    `<button type="button" onclick="clearTafsirSources()">${isEn ? 'Clear' : 'مسح الكل'}</button>` +
+    `<button type="button" onclick="selectAllTafsirSources()">${t('ui_select_all')}</button>` +
+    `<button type="button" onclick="clearTafsirSources()">${t('ui_clear')}</button>` +
     `</div>`;
   return actions + (isEn ? translationGroup + tafsirGroup : tafsirGroup + translationGroup);
 }
@@ -5891,7 +5891,7 @@ function renderTafsirMultiselectLabel(){
   });
   const n = names.length;
   let text;
-  if(n === 0) text = isEn ? 'Choose sources' : 'اختر مصدرًا';
+  if(n === 0) text = t('ui_choose_sources');
   else if(n <= 2) text = names.join('، ');
   else text = isEn ? `${n} sources selected` : `${n} مصادر مختارة`;
   ['modal', 'settings'].forEach(ctx => {
@@ -6267,8 +6267,8 @@ function loadTafsirSourceBlock(slug, surahId, ayahId, block){
       currentTafsirCtx.surahId === surahId && currentTafsirCtx.ayahId === ayahId &&
       getSelectedTafsirSlugs().includes(slug);
   }
-  const copyLbl = isEn ? 'Copy' : 'نسخ';
-  const shareLbl = isEn ? 'Share' : 'مشاركة';
+  const copyLbl = t('ui_copy');
+  const shareLbl = t('qr_share');
   const canShare = typeof navigator.share === 'function';
   const actionsHtml = `<span class="tafsir-heading-actions">` +
     `<button type="button" class="tafsir-act-btn" title="${copyLbl}" aria-label="${copyLbl}" onclick="event.stopPropagation(); copyTafsirBlock(this)">${TAFSIR_COPY_SVG}</button>` +
@@ -6333,12 +6333,12 @@ function localizeTafsirModalA11y(){
   const set = (sel, label) => { const el = document.querySelector(sel); if(el){ el.setAttribute('aria-label', label); el.setAttribute('title', label); } };
   const btns = document.querySelectorAll('.tafsir-font-ctrl button');
   const grp = document.querySelector('.tafsir-font-ctrl');
-  if(grp) grp.setAttribute('aria-label', isEn ? 'Tafsir font size' : 'حجم خط التفسير');
-  if(btns[0]){ btns[0].setAttribute('aria-label', isEn ? 'Search in tafsir' : 'بحث في التفسير'); btns[0].setAttribute('title', isEn ? 'Search in tafsir' : 'بحث في التفسير'); }
-  if(btns[1]){ btns[1].setAttribute('aria-label', isEn ? 'Smaller font' : 'تصغير الخط'); btns[1].setAttribute('title', isEn ? 'Smaller font' : 'تصغير الخط'); }
-  if(btns[2]){ btns[2].setAttribute('aria-label', isEn ? 'Larger font' : 'تكبير الخط'); btns[2].setAttribute('title', isEn ? 'Larger font' : 'تكبير الخط'); }
-  set('#tafsir-search-prev', isEn ? 'Previous result' : 'النتيجة السابقة');
-  set('#tafsir-search-next', isEn ? 'Next result' : 'النتيجة التالية');
+  if(grp) grp.setAttribute('aria-label', t('ui_tafsir_font_size'));
+  if(btns[0]){ btns[0].setAttribute('aria-label', t('ui_search_in_tafsir')); btns[0].setAttribute('title', t('ui_search_in_tafsir')); }
+  if(btns[1]){ btns[1].setAttribute('aria-label', t('ui_font_smaller')); btns[1].setAttribute('title', t('ui_font_smaller')); }
+  if(btns[2]){ btns[2].setAttribute('aria-label', t('ui_font_larger')); btns[2].setAttribute('title', t('ui_font_larger')); }
+  set('#tafsir-search-prev', t('ui_prev_result'));
+  set('#tafsir-search-next', t('ui_next_result'));
 }
 function closeTafsirModal(){
   const wasOpenNow = document.getElementById('tafsir-overlay').classList.contains('open');
@@ -6506,7 +6506,7 @@ function openTafsirSearch(){
   const toggleBtn = document.getElementById('tafsir-search-toggle');
   if(!bar || !input) return;
   const isEn = document.documentElement.getAttribute('data-lang') === 'en';
-  input.placeholder = isEn ? 'Search in tafsir…' : 'ابحث في التفسير…';
+  input.placeholder = t('ui_search_in_tafsir_ph');
   bar.style.display = 'flex';
   if(toggleBtn) toggleBtn.classList.add('active');
   setTafsirSearchBarHeight();
@@ -6552,20 +6552,16 @@ const OFFLINE_TAFSIR_CACHE = 'quran-tafsir-offline-v1';
 let offlineDlRunning = false;
 let offlineDlCancel = false;
 function surahTitleHtml(s){ return t('surah_word') + ' ' + s.name + '<span class="surah-latin" dir="ltr">' + s.transliteration + '</span>'; }
-function offTKey(en){
-  if(!offT._m){
-    const m = {}; const e = (typeof I18N_STRINGS !== 'undefined' && I18N_STRINGS.en) ? I18N_STRINGS.en : {};
-    for(const k in e){ const v = e[k]; if(typeof v === 'string' && m[v] === undefined) m[v] = k; }
-    offT._m = m;
-  }
-  return offT._m[en];
-}
-function offT(ar, en){
+// تنسيق الأرقام حسب لغة الواجهة (عربي: أرقام عربية شرقية، غير ذلك: أرقام محلية)
+// لغة تنسيق التواريخ: لغة الواجهة إن وُجدت، وإلا حسب لغة الموقع
+function offDateLocale(){
   const ui = document.documentElement.getAttribute('data-ui-lang');
-  if(!ui) return document.documentElement.getAttribute('data-lang') === 'en' ? en : ar;
-  const dict = (typeof I18N_STRINGS !== 'undefined') ? I18N_STRINGS[ui] : null;
-  if(dict){ const k = offTKey(en); if(k && dict[k] !== undefined && dict[k] !== '') return dict[k]; }
-  return en;
+  if(ui) return ui;
+  return document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'ar-EG';
+}
+function offNum(n){
+  const l = document.documentElement.getAttribute('data-lang');
+  try{ return n.toLocaleString(l === 'en' ? undefined : 'ar-EG'); }catch(e){ return String(n); }
 }
 function buildTafsirUrls(slug, surahId, ayahId){
   const info = getSourceInfo(slug);
@@ -6608,8 +6604,8 @@ function fillOfflineSurahSelect(){
   if(sel.dataset.lang === lang && sel.options.length) return;
   const keep = sel.value || 'current';
   const isEn = lang === 'en';
-  let html = `<option value="current">${isEn ? 'Currently open surah' : 'السورة المفتوحة حاليًا'}</option>`;
-  html += `<option value="all">${isEn ? 'The whole Quran (large download)' : 'القرآن كله (حجم كبير)'}</option>`;
+  let html = `<option value="current">${t('ui_currently_open_surah')}</option>`;
+  html += `<option value="all">${t('ui_whole_quran_large')}</option>`;
   QURAN_DATA.forEach(x => {
     html += `<option value="${x.id}">${x.id}. ${isEn ? (x.transliteration || x.name) : x.name}</option>`;
   });
@@ -6621,20 +6617,20 @@ function refreshOfflineTafsirStatus(){
   if(!document.getElementById('offline-surah-select')) return;
   fillOfflineSurahSelect();
   const t1 = document.getElementById('offline-dl-title');
-  if(t1) t1.textContent = offT('التحميل للاستخدام دون اتصال (التفسير والترجمات)', 'Offline download (tafsir & translations)');
+  if(t1) t1.textContent = t('off_tafsir_section_title');
   const startBtn = document.getElementById('offline-dl-start');
-  if(startBtn) startBtn.textContent = offT('تحميل', 'Download');
+  if(startBtn) startBtn.textContent = t('audio_dl_start');
   const cancelBtn = document.getElementById('offline-dl-cancel');
-  if(cancelBtn) cancelBtn.textContent = offT('إيقاف', 'Stop');
+  if(cancelBtn) cancelBtn.textContent = t('audio_dl_cancel');
   const clearBtn = document.getElementById('offline-dl-clear');
-  if(clearBtn) clearBtn.textContent = offT('حذف التفسير المحمّل', 'Delete downloaded tafsir');
+  if(clearBtn) clearBtn.textContent = t('off_tafsir_delete_btn');
 
   const isEn = document.documentElement.getAttribute('data-lang') === 'en';
   const slugs = getSelectedTafsirSlugs();
   const srcEl = document.getElementById('offline-dl-sources');
   if(srcEl){
-    if(!slugs.length) srcEl.textContent = offT('اختر مصدرًا واحدًا على الأقل من "مصدر التفسير/الترجمة" أعلاه.', 'Pick at least one source above.');
-    else srcEl.textContent = offT('المصادر التي ستُحمَّل: ', 'Sources to download: ') +
+    if(!slugs.length) srcEl.textContent = t('off_tafsir_pick_source');
+    else srcEl.textContent = t('off_tafsir_sources_list') +
       slugs.map(sl => { const i = getSourceInfo(sl); return isEn ? (i.nameEn || i.name) : i.name; }).join(isEn ? ', ' : '، ');
   }
   if(!offlineDlRunning){
@@ -6644,8 +6640,8 @@ function refreshOfflineTafsirStatus(){
       let ok = 0;
       surahs.forEach(x => slugs.forEach(sl => { if(done[sl + '|' + x.id]) ok++; }));
       const all = surahs.length * slugs.length;
-      if(ok === all) setOfflineStatus(offT('✓ محمّلة بالكامل وتعمل بدون إنترنت', '✓ Fully downloaded — works offline'), 'ok');
-      else if(ok > 0) setOfflineStatus(offT(`محمّل ${ok} من ${all} (سورة × مصدر)`, `Downloaded ${ok} of ${all} (surah × source)`));
+      if(ok === all) setOfflineStatus(t('off_tafsir_done_full'), 'ok');
+      else if(ok > 0) setOfflineStatus(tf('off_tafsir_done_count', {v1: ok, v2: all}));
       else setOfflineStatus('');
     } else setOfflineStatus('');
   }
@@ -6654,7 +6650,7 @@ function refreshOfflineTafsirStatus(){
 }
 // ---------- علامات حالة التحميل داخل القوائم (✓ محمّلة، ◐ جزئيًا، ○ لم تُحمَّل) ----------
 function offlineMark(state){ return state === 'full' ? '✓ ' : state === 'part' ? '◐ ' : '○ '; }
-function offlineLegendText(){ return offT('✓ محمّلة     ◐ جزئيًا     ○ لم تُحمَّل بعد', '✓ Downloaded     ◐ Partial     ○ Not yet'); }
+function offlineLegendText(){ return t('off_tafsir_legend'); }
 function offlineSurahCountText(n){
   if(document.documentElement.getAttribute('data-lang') === 'en') return n === 1 ? '1 surah' : n + ' surahs';
   return n + ' سورة';
@@ -6679,10 +6675,10 @@ function decorateOfflineTafsirSelect(slugs){
   Array.prototype.forEach.call(sel.options, o => {
     let base, st = null;
     if(o.value === 'current'){
-      base = isEn ? 'Currently open surah' : 'السورة المفتوحة حاليًا';
+      base = t('ui_currently_open_surah');
       st = (typeof currentSurahId !== 'undefined' && currentSurahId) ? byId[currentSurahId] : null;
     } else if(o.value === 'all'){
-      base = isEn ? 'The whole Quran (large download)' : 'القرآن كله (حجم كبير)';
+      base = t('ui_whole_quran_large');
       st = !slugs.length ? null : (fullCount === QURAN_DATA.length ? 'full' : (anyCount ? 'part' : 'none'));
     } else {
       const x = QURAN_DATA.find(q => String(q.id) === o.value);
@@ -6708,8 +6704,8 @@ function decorateOfflineTafsirSelect(slugs){
       return '\u2068' + (isEn ? (i.nameEn || i.name) : i.name) + '\u2069 — ' + offlineSurahCountText(counts[sl]);
     });
     overview.textContent = parts.length
-      ? offT('المحمّل حاليًا: ', 'Downloaded now: ') + parts.join(' • ')
-      : offT('لا يوجد تفسير محمّل بعد.', 'No tafsir downloaded yet.');
+      ? t('off_tafsir_downloaded_now') + parts.join(' • ')
+      : t('off_tafsir_none');
   }
 }
 async function refreshOfflineStorageInfo(){
@@ -6719,7 +6715,7 @@ async function refreshOfflineStorageInfo(){
     if(!navigator.storage || !navigator.storage.estimate){ el.textContent = ''; return; }
     const est = await navigator.storage.estimate();
     const mb = n => (n / 1048576).toFixed(n > 10485760 ? 0 : 1);
-    el.textContent = offT(`المساحة التي يستخدمها الموقع على جهازك: ${mb(est.usage || 0)} م.ب`, `Storage used by this site: ${mb(est.usage || 0)} MB`);
+    el.textContent = tf('off_storage_used', {v1: mb(est.usage || 0)});
   } catch(e){ el.textContent = ''; }
 }
 async function downloadOneTafsir(cache, job){
@@ -6743,15 +6739,15 @@ async function downloadOneTafsir(cache, job){
 }
 async function startOfflineTafsirDownload(){
   if(offlineDlRunning) return;
-  if(!('caches' in window)){ setOfflineStatus(offT('المتصفح لا يدعم التخزين للاستخدام دون اتصال.', 'This browser does not support offline storage.'), 'err'); return; }
+  if(!('caches' in window)){ setOfflineStatus(t('off_browser_no_storage'), 'err'); return; }
   const slugs = getSelectedTafsirSlugs();
-  if(!slugs.length){ setOfflineStatus(offT('اختر مصدرًا واحدًا على الأقل أولًا.', 'Pick at least one source first.'), 'err'); return; }
+  if(!slugs.length){ setOfflineStatus(t('off_tafsir_pick_first'), 'err'); return; }
   const surahs = offlineSelectedSurahs();
-  if(!surahs.length){ setOfflineStatus(offT('افتح سورة أولًا أو اختر سورة من القائمة.', 'Open a surah first or choose one from the list.'), 'err'); return; }
-  if(!navigator.onLine){ setOfflineStatus(offT('لا يوجد اتصال بالإنترنت الآن.', 'You are offline right now.'), 'err'); return; }
+  if(!surahs.length){ setOfflineStatus(t('off_open_surah_first'), 'err'); return; }
+  if(!navigator.onLine){ setOfflineStatus(t('off_no_connection'), 'err'); return; }
   const total = surahs.reduce((a, x) => a + x.total_verses, 0) * slugs.length;
   const isAll = surahs.length > 1;
-  if(isAll && !confirm(offT(`سيتم تنزيل نحو ${total.toLocaleString('ar-EG')} ملفًا صغيرًا. قد يستغرق وقتًا ويستهلك بيانات ومساحة. متابعة؟`, `About ${total.toLocaleString()} small files will be downloaded. It may take a while and use data and storage. Continue?`))) return;
+  if(isAll && !confirm(tf('off_tafsir_confirm_many', {v1: offNum(total)}))) return;
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e){}
 
   offlineDlRunning = true; offlineDlCancel = false;
@@ -6776,7 +6772,7 @@ async function startOfflineTafsirDownload(){
     if(!force && now - lastPaint < 120) return;
     lastPaint = now;
     if(bar) bar.value = finished;
-    setOfflineStatus(offT(`جارٍ التحميل… ${finished} / ${total}`, `Downloading… ${finished} / ${total}`));
+    setOfflineStatus(tf('off_downloading_count', {v1: finished, v2: total}));
   }
   async function worker(){
     while(!offlineDlCancel){
@@ -6797,18 +6793,18 @@ async function startOfflineTafsirDownload(){
   if(startBtn) startBtn.disabled = false;
   if(cancelBtn) cancelBtn.style.display = 'none';
   if(bar){ bar.value = finished; setTimeout(() => { if(!offlineDlRunning) bar.style.display = 'none'; }, 1200); }
-  if(cancelled) setOfflineStatus(offT('تم الإيقاف. ما تم تحميله حتى الآن محفوظ ويعمل دون اتصال.', 'Stopped. What was downloaded so far is saved and works offline.'));
-  else if(failed) setOfflineStatus(offT(`اكتمل مع تعذّر ${failed} ملف. تأكد من الاتصال واضغط "تحميل" لإكمال الناقص.`, `Finished, but ${failed} files failed. Check your connection and press Download to retry.`), 'err');
-  else setOfflineStatus(offT('✓ اكتمل التحميل — التفسير متاح الآن بدون إنترنت.', '✓ Done — tafsir is now available offline.'), 'ok');
+  if(cancelled) setOfflineStatus(t('off_tafsir_stopped'));
+  else if(failed) setOfflineStatus(tf('off_tafsir_finished_failed', {v1: failed}), 'err');
+  else setOfflineStatus(t('off_tafsir_done_offline'), 'ok');
   try{ decorateOfflineTafsirSelect(slugs); } catch(e){}
   refreshOfflineStorageInfo();
 }
 function cancelOfflineTafsirDownload(){ if(offlineDlRunning) offlineDlCancel = true; }
 async function clearOfflineTafsir(){
-  if(!confirm(offT('حذف كل التفسير والترجمات المحمّلة من جهازك؟ (يمكنك تحميلها مجددًا لاحقًا)', 'Delete all downloaded tafsir and translations from this device? (You can download them again later.)'))) return;
+  if(!confirm(t('off_tafsir_delete_confirm'))) return;
   try{ if('caches' in window) await caches.delete(OFFLINE_TAFSIR_CACHE); } catch(e){}
   try{ localStorage.removeItem('tafsirOfflineDone'); } catch(e){}
-  setOfflineStatus(offT('تم الحذف.', 'Deleted.'), 'ok');
+  setOfflineStatus(t('off_deleted'), 'ok');
   try{ decorateOfflineTafsirSelect(); } catch(e){}
   refreshOfflineStorageInfo();
 }
@@ -6819,8 +6815,8 @@ function showUpdateToast(){
   if(!el) return;
   const txt = document.getElementById('update-toast-text');
   const btn = document.getElementById('update-toast-btn');
-  if(txt) txt.textContent = offT('يوجد تحديث جديد للتطبيق', 'A new version is available');
-  if(btn) btn.textContent = offT('تحديث الآن', 'Update now');
+  if(txt) txt.textContent = t('toast_update_available');
+  if(btn) btn.textContent = t('toast_update_now');
   el.classList.add('show');
 }
 function hideUpdateToast(){
@@ -6835,8 +6831,8 @@ function showReadyToast(){
   if(!el) return;
   const a = document.getElementById('ready-toast-text');
   const b = document.getElementById('ready-toast-sub');
-  if(a) a.textContent = offT('✓ التطبيق جاهز للعمل بدون إنترنت', '✓ The app is ready to work offline');
-  if(b) b.textContent = offT('التفسير والترجمات: حمّلها من الإعدادات لتعمل بدون إنترنت أيضًا.', 'Tafsir & translations: download them from Settings to use them offline too.');
+  if(a) a.textContent = t('toast_ready_offline');
+  if(b) b.textContent = t('toast_ready_tafsir_hint');
   el.classList.add('show');
   clearTimeout(readyToastTimer);
   readyToastTimer = setTimeout(hideReadyToast, 9000); // تختفي وحدها بعد 9 ثوانٍ
@@ -6903,23 +6899,23 @@ function openShareRangeDialog(surahId, ayahId, surahName){
   }catch(e){}
   const isEn = document.documentElement.getAttribute('data-lang') === 'en';
   const set = (id, txt) => { const el = document.getElementById(id); if(el) el.textContent = txt; };
-  set('share-range-title', offT('مشاركة كصورة', 'Share as image'));
-  set('share-range-from-label', offT('من آية', 'From ayah'));
-  set('share-range-to-label', offT('إلى آية', 'To ayah'));
-  set('share-range-prev-btn', offT('+ الآية السابقة', '+ Previous ayah'));
-  set('share-range-next-btn', offT('+ الآية التالية', '+ Next ayah'));
-  set('share-range-tafsir-label', offT('تضمين التفسير/الترجمة المختار', 'Include the selected tafsir/translation'));
-  set('share-range-design-label', offT('تصميم الصورة', 'Image design'));
-  set('share-range-istiadha-label', offT('إضافة الاستعاذة في أعلى الصورة', 'Add the isti\'adha at the top of the image'));
-  set('share-range-basmala-label', offT('إضافة البسملة (تظهر عند بدء السورة)', 'Add the basmala (shown at the start of a surah)'));
-  const designNames = { mushaf: offT('صفحة مصحف', 'Mushaf page'), parchment: offT('ورق فاتح', 'Light paper'), night: offT('هندسي ليلي', 'Night geometric'), photo: offT('صورة', 'Photo'), plain: offT('سادة', 'Plain') };
-  set('share-photo-note', offT('تحتاج الصورة إلى اتصال بالإنترنت أول مرة، ثم تُخزَّن للمرات القادمة.', 'The photo needs an internet connection the first time, then it is cached.'));
+  set('share-range-title', t('share_dlg_title'));
+  set('share-range-from-label', t('repeat_from'));
+  set('share-range-to-label', t('repeat_to'));
+  set('share-range-prev-btn', t('share_dlg_prev_ayah'));
+  set('share-range-next-btn', t('share_dlg_next_ayah'));
+  set('share-range-tafsir-label', t('share_dlg_include_tafsir'));
+  set('share-range-design-label', t('share_dlg_image_design'));
+  set('share-range-istiadha-label', t('share_dlg_istiaadha'));
+  set('share-range-basmala-label', t('share_dlg_basmala'));
+  const designNames = { mushaf: t('share_design_mushaf'), parchment: t('share_design_light_paper'), night: t('share_design_night_geometric'), photo: t('share_design_photo'), plain: t('share_design_plain') };
+  set('share-photo-note', t('share_dlg_photo_needs_internet'));
   document.querySelectorAll('.share-design-opt').forEach(b => {
     const n = b.querySelector('.share-design-name');
     if(n) n.textContent = designNames[b.dataset.design] || b.dataset.design;
   });
-  set('share-range-go', offT('إنشاء الصورة ومشاركتها', 'Create & share image'));
-  set('share-range-cancel', offT('إلغاء', 'Cancel'));
+  set('share-range-go', t('share_dlg_create_btn'));
+  set('share-range-cancel', t('khatma_cancel_btn'));
   const opts = Array.from({ length: surah.total_verses }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
   document.getElementById('share-range-from').innerHTML = opts;
   document.getElementById('share-range-to').innerHTML = opts;
@@ -6974,7 +6970,7 @@ function renderSharePhotoTabs(){
     });
     gallery.insertBefore(tabs, grid);
   }
-  const labels = { islamic: offT('إسلامي', 'Islamic'), nature: offT('طبيعة', 'Nature'), background: offT('خلفيات', 'Backgrounds') };
+  const labels = { islamic: t('share_photo_cat_islamic'), nature: t('share_photo_cat_nature'), background: t('share_photo_cat_backgrounds') };
   tabs.querySelectorAll('.share-photo-tab').forEach(t => {
     const on = t.dataset.cat === shareRangePhotoCat;
     t.textContent = labels[t.dataset.cat]; t.classList.toggle('selected', on); t.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -7050,13 +7046,13 @@ function renderShareRange(){
   const anchorVerse = QURAN.find(x => x.id === c.surahId).verses.find(v => v.id === c.anchor);
   if(tooLong){
     note.className = 'share-range-note err';
-    note.textContent = offT('النص طويل جدًا لصورة واحدة، قلّل عدد الآيات.', 'The text is too long for one image — select fewer ayahs.');
+    note.textContent = t('share_range_too_long');
   } else if(verses.length === 1 && anchorVerse && anchorVerse.text.length < 45){
     note.className = 'share-range-note';
-    note.textContent = offT('هذه آية قصيرة، وقد يكتمل معناها بما قبلها أو بعدها — أضِف ما تحتاجه من الأزرار أعلاه.', 'This is a short ayah; its meaning may continue from the previous or next one — add them with the buttons above.');
+    note.textContent = t('share_range_short_ayah_hint');
   } else if(verses.length >= SHARE_RANGE_MAX_AYAT){
     note.className = 'share-range-note';
-    note.textContent = offT(`الحد الأقصى ${SHARE_RANGE_MAX_AYAT} آيات في الصورة الواحدة.`, `Up to ${SHARE_RANGE_MAX_AYAT} ayahs per image.`);
+    note.textContent = tf('share_range_max_ayahs', {v1: SHARE_RANGE_MAX_AYAT});
   } else {
     note.className = 'share-range-note';
     note.textContent = '';
@@ -7115,14 +7111,14 @@ function captureShareTemplate(name){
   };
 }
 function saveCurrentShareTemplate(){
-  const name = (window.prompt(offT('اسم القالب (مثلاً: واتساب)', 'Template name (e.g. WhatsApp)')) || '').trim().slice(0, 24);
+  const name = (window.prompt(t('share_tpl_name_prompt')) || '').trim().slice(0, 24);
   if(!name) return;
   const arr = getShareTemplates();
   const i = arr.findIndex(t => t.name === name);
   const tpl = captureShareTemplate(name);
   if(i !== -1) arr[i] = tpl;
   else {
-    if(arr.length >= SHARE_TEMPLATES_MAX){ alert(offT('وصلت للحد الأقصى من القوالب، احذف قالبًا أولًا.', 'Template limit reached. Delete one first.')); return; }
+    if(arr.length >= SHARE_TEMPLATES_MAX){ alert(t('share_tpl_limit')); return; }
     arr.push(tpl);
   }
   setShareTemplates(arr);
@@ -7151,7 +7147,7 @@ function deleteShareTemplate(i){
   const arr = getShareTemplates();
   const t = arr[i];
   if(!t) return;
-  if(!window.confirm(offT('حذف القالب «' + t.name + '»؟', 'Delete template "' + t.name + '"?'))) return;
+  if(!window.confirm(tf('share_tpl_delete_confirm', {v1: t.name}))) return;
   arr.splice(i, 1);
   setShareTemplates(arr);
   renderShareTemplatesRow();
@@ -7169,11 +7165,11 @@ function renderShareTemplatesRow(activeIdx){
   }
   const arr = getShareTemplates();
   const chip = 'display:inline-flex;align-items:center;gap:6px;padding:6px 12px;margin:3px;border-radius:999px;border:1px solid var(--accent);background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer;';
-  row.innerHTML = '<div style="font-size:13px;opacity:.8;margin-bottom:4px;">' + offT('القوالب', 'Templates') + '</div>'
+  row.innerHTML = '<div style="font-size:13px;opacity:.8;margin-bottom:4px;">' + t('share_tpl_title') + '</div>'
     + arr.map((t, i) => '<span style="' + chip + (i === activeIdx ? 'background:var(--accent);color:#fff;' : '') + '" role="button" tabindex="0" onclick="applyShareTemplate(' + i + ')">'
       + escHtmlHist(t.name)
       + '<span aria-label="delete" style="opacity:.7;padding:0 2px;" onclick="event.stopPropagation(); deleteShareTemplate(' + i + ')">✕</span></span>').join('')
-    + '<button type="button" style="' + chip + 'border-style:dashed;" onclick="saveCurrentShareTemplate()">💾 ' + offT('حفظ الإعدادات كقالب', 'Save as template') + '</button>';
+    + '<button type="button" style="' + chip + 'border-style:dashed;" onclick="saveCurrentShareTemplate()">💾 ' + t('share_tpl_save') + '</button>';
 }
 
 function confirmShareRange(){
@@ -7247,7 +7243,7 @@ function renderTafsirContext(){
   toggle.setAttribute('aria-expanded', hidden ? 'false' : 'true');
   toggle.innerHTML = TAFSIR_CHEVRON_SVG.replace('class="tafsir-collapse-icon"', '');
   const label = document.createElement('span');
-  label.textContent = offT('سياق الآية', 'Ayah context');
+  label.textContent = t('tafsir_context_title');
   toggle.appendChild(label);
   toggle.addEventListener('click', toggleTafsirContext);
   head.appendChild(toggle);
@@ -7268,8 +7264,8 @@ function renderTafsirContext(){
       return b;
     };
     const exhausted = r >= Math.max(ayahId - 1, total - ayahId);
-    btns.appendChild(mk('−', offT('تقليل الآيات المجاورة', 'Show fewer neighbouring ayahs'), -1, r <= 0));
-    btns.appendChild(mk('+', offT('زيادة الآيات المجاورة', 'Show more neighbouring ayahs'), 1, r >= 4 || exhausted));
+    btns.appendChild(mk('−', t('tafsir_context_fewer'), -1, r <= 0));
+    btns.appendChild(mk('+', t('tafsir_context_more'), 1, r >= 4 || exhausted));
     head.appendChild(btns);
   }
   box.appendChild(head);
@@ -7412,15 +7408,13 @@ async function refreshMushafOfflineStatus(){
   const startBtn = mushafDlEl('mushaf-dl-start');
   if(!startBtn) return;
   const title = mushafDlEl('mushaf-dl-title'), note = mushafDlEl('mushaf-dl-note'), clearBtn = mushafDlEl('mushaf-dl-clear');
-  if(title) title.textContent = offT('تحميل المصحف للاستخدام دون اتصال', 'Download the Mushaf for offline reading');
-  if(note) note.textContent = offT(
-    'يحمّل كل صفحات المصحف (604 صفحة بتقسيم مصحف المدينة) والخطوط لتقرأ بدون إنترنت. حجم التحميل نحو 3 م.ب، ويشغل نحو 14 م.ب على جهازك.',
-    'Downloads all 604 Madinah-layout pages and the fonts so you can read without internet. About 3 MB to download, ~14 MB of storage.');
-  startBtn.textContent = offT('تحميل', 'Download');
-  if(clearBtn) clearBtn.textContent = offT('حذف المصحف المحمّل', 'Remove downloaded Mushaf');
+  if(title) title.textContent = t('off_mushaf_title');
+  if(note) note.textContent = t('off_mushaf_desc');
+  startBtn.textContent = t('audio_dl_start');
+  if(clearBtn) clearBtn.textContent = t('off_mushaf_remove');
   if(!mushafDlSupported()){
     startBtn.disabled = true;
-    mushafDlSetStatus(offT('المتصفح لا يدعم التخزين للاستخدام دون اتصال.', 'This browser does not support offline storage.'), 'err');
+    mushafDlSetStatus(t('off_browser_no_storage'), 'err');
     return;
   }
   if(mushafDlRunning) return;
@@ -7429,21 +7423,21 @@ async function refreshMushafOfflineStatus(){
   startBtn.disabled = false;
   startBtn.style.display = full ? 'none' : '';
   if(clearBtn) clearBtn.style.display = n > 0 ? '' : 'none';
-  if(full) mushafDlSetStatus(offT('✓ المصحف كامل (' + n + ' صفحة) متاح للقراءة بدون إنترنت.', '✓ The full Mushaf (' + n + ' pages) is available offline.'), 'ok');
-  else if(n > 0) mushafDlSetStatus(offT('محمّل ' + n + ' من ' + MUSHAF_PAGE_COUNT + ' صفحة — اضغط تحميل لإكمال الباقي.', n + ' of ' + MUSHAF_PAGE_COUNT + ' pages downloaded — tap Download to finish the rest.'));
-  else mushafDlSetStatus(offT('لم يُحمَّل بعد.', 'Not downloaded yet.'));
+  if(full) mushafDlSetStatus(tf('off_mushaf_full', {v1: n}), 'ok');
+  else if(n > 0) mushafDlSetStatus(tf('off_mushaf_partial', {v1: n, v2: MUSHAF_PAGE_COUNT}));
+  else mushafDlSetStatus(t('off_mushaf_not_yet'));
 }
 async function startMushafOfflineDownload(){
   if(mushafDlRunning) return;
   const startBtn = mushafDlEl('mushaf-dl-start'), bar = mushafDlEl('mushaf-dl-progress');
   if(navigator.onLine === false){
-    mushafDlSetStatus(offT('لا يوجد اتصال بالإنترنت. اتصل ثم حاول مرة أخرى.', 'You are offline. Connect and try again.'), 'err');
+    mushafDlSetStatus(t('off_offline_connect'), 'err');
     return;
   }
   mushafDlRunning = true;
   if(startBtn) startBtn.disabled = true;
   if(bar){ bar.max = 1; bar.value = 0; bar.style.display = ''; }
-  mushafDlSetStatus(offT('جارٍ بدء التحميل...', 'Starting the download...'));
+  mushafDlSetStatus(t('off_starting_download'));
   try{
     // ننتظر الـ service worker (حد أقصى 6 ثوانٍ) ثم نرسل له الأمر
     const reg = await Promise.race([
@@ -7458,19 +7452,19 @@ async function startMushafOfflineDownload(){
       mushafDlRunning = false;
       if(bar) bar.style.display = 'none';
       if(startBtn) startBtn.disabled = false;
-      mushafDlSetStatus(offT('تعذّر بدء التحميل. أعد تحميل الصفحة ثم حاول مرة أخرى.', 'Could not start the download. Reload the page and try again.'), 'err');
+      mushafDlSetStatus(t('off_mushaf_start_failed'), 'err');
     }, 10000);
     reg.active.postMessage({ type: 'PRECACHE_MUSHAF' });
   } catch(e){
     mushafDlRunning = false;
     if(bar) bar.style.display = 'none';
     if(startBtn) startBtn.disabled = false;
-    mushafDlSetStatus(offT('تعذّر بدء التحميل. أعد تحميل الصفحة ثم حاول مرة أخرى.', 'Could not start the download. Reload the page and try again.'), 'err');
+    mushafDlSetStatus(t('off_mushaf_start_failed'), 'err');
   }
 }
 async function clearMushafOffline(){
   if(mushafDlRunning) return;
-  if(!confirm(offT('حذف المصحف المحمّل من جهازك؟ ستحتاج إنترنت لقراءة الصفحات التي لم تفتحها.', 'Remove the downloaded Mushaf? You will need internet for pages you have not opened.'))) return;
+  if(!confirm(t('off_mushaf_remove_confirm'))) return;
   try{ await caches.delete(MUSHAF_OFFLINE_CACHE); } catch(e){}
   refreshMushafOfflineStatus();
 }
@@ -7484,7 +7478,7 @@ if('serviceWorker' in navigator){
       mushafDlRunning = true;           // قد يبدأ التحميل من موقع الراديو: نعرض تقدّمه هنا أيضًا
       if(bar){ bar.style.display = ''; bar.max = d.total || 1; bar.value = d.done || 0; }
       if(startBtn) startBtn.disabled = true;
-      mushafDlSetStatus(offT('جارٍ التحميل: ' + d.done + ' من ' + d.total, 'Downloading: ' + d.done + ' of ' + d.total));
+      mushafDlSetStatus(tf('off_mushaf_downloading', {v1: d.done, v2: d.total}));
       return;
     }
     mushafDlRunning = false;
@@ -7493,11 +7487,11 @@ if('serviceWorker' in navigator){
     if(d.failed === 0){
       // نفس علامة موقع الراديو، فلا يكرر التحميل التلقائى
       try{ localStorage.setItem('eqEmbed:warmed:v1', String(Date.now())); }catch(e){}
-      if(typeof showShortcutToast === 'function') showShortcutToast(offT('✓ تم تحميل المصحف للاستخدام دون اتصال', '✓ Mushaf downloaded for offline reading'));
+      if(typeof showShortcutToast === 'function') showShortcutToast(t('off_mushaf_done'));
       refreshMushafOfflineStatus();
     } else {
       refreshMushafOfflineStatus().then(function(){
-        mushafDlSetStatus(offT('اكتمل التحميل مع ' + d.failed + ' ملف ناقص. تأكد من الاتصال واضغط تحميل مرة أخرى.', 'Finished with ' + d.failed + ' missing file(s). Check your connection and tap Download again.'), 'err');
+        mushafDlSetStatus(tf('off_mushaf_finished_missing', {v1: d.failed}), 'err');
       });
     }
   });
@@ -7544,24 +7538,24 @@ function memoShareUrl(m){
     '&pa=' + (p.pauseRecite ? 1 : 0) + '&hd=' + (p.hideProgressive ? 1 : 0) + '&sp=' + playbackSpeed;
 }
 function memoFmtDate(ts){
-  return new Date(ts).toLocaleDateString(document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'ar-EG', { day:'numeric', month:'short' });
+  return new Date(ts).toLocaleDateString(offDateLocale(), { day:'numeric', month:'short' });
 }
 function renderMemoSettingsTab(){
   const tabLbl = document.getElementById('settings-tab-memo-label');
-  if(tabLbl) tabLbl.textContent = offT('الحفظ والمراجعة', 'Memorizing');
+  if(tabLbl) tabLbl.textContent = t('memo_settings_tab');
   const pg = document.getElementById('memo-prefs-group');
   const lg = document.getElementById('memo-list-group');
   if(!pg || !lg) return;
   const p = getRepeatPrefs();
   pg.innerHTML =
-    '<span class="label">' + offT('خيارات تكرار الحفظ (الافتراضية)', 'Memorization repeat defaults') + '</span>' +
+    '<span class="label">' + t('memo_defaults_title') + '</span>' +
     '<label class="test-mode-toggle-row"><input type="checkbox" id="mp-progressive"' + (p.progressive ? ' checked' : '') + '>' +
-      '<span>' + offT('تكرار تدريجي (بناء الحفظ): آية، ثم آية+آية، وهكذا', 'Progressive build: ayah 1, then 1+2, then 1+2+3…') + '</span></label>' +
+      '<span>' + t('memo_progressive_label') + '</span></label>' +
     '<label class="test-mode-toggle-row"><input type="checkbox" id="mp-pause"' + (p.pauseRecite ? ' checked' : '') + '>' +
-      '<span>' + offT('وقفة للترديد: يسكت القارئ بعد كل آية لتردّدها أنت', 'Recite pause: silence after each ayah so you repeat it') + '</span></label>' +
+      '<span>' + t('memo_recite_pause_label') + '</span></label>' +
     '<label class="test-mode-toggle-row"><input type="checkbox" id="mp-hide"' + (p.hideProgressive ? ' checked' : '') + '>' +
-      '<span>' + offT('إخفاء النص تدريجيًا مع زيادة التكرار', 'Gradually hide the text as repeats increase') + '</span></label>' +
-    '<p class="memo-tab-note">' + offT('نفس القيم في نافذة التكرار (اضغط مطوّلًا على رقم الآية): أي تغيير هنا يظهر هناك والعكس.', 'Same values as the repeat dialog (long-press an ayah number): changes here show up there and the other way around.') + '</p>';
+      '<span>' + t('memo_hide_text_label') + '</span></label>' +
+    '<p class="memo-tab-note">' + t('memo_same_values_note') + '</p>';
   const bind = (id, key) => { const el = pg.querySelector('#' + id); if(el) el.addEventListener('change', () => setRepeatPref(key, !!el.checked)); };
   bind('mp-progressive', 'progressive'); bind('mp-pause', 'pauseRecite'); bind('mp-hide', 'hideProgressive');
   renderMemoList();
@@ -7571,25 +7565,25 @@ function renderMemoList(){
   if(!lg) return;
   const list = getMemorized().slice().sort((a, b) => b.ts - a.ts);
   const now = Date.now();
-  let html = '<span class="label">' + offT('المحفوظ والمراجعة', 'Memorized and reviews') + ' (' + list.length + ')</span>';
+  let html = '<span class="label">' + t('memo_list_title') + ' (' + list.length + ')</span>';
   if(!list.length){
-    html += '<div class="memo-empty">' + offT('لا توجد مقاطع محفوظة بعد. عند انتهاء التكرار من النافذة سيُسأل: هل تريد تعليمه كمحفوظ؟', 'Nothing memorized yet. After a repeat from the dialog finishes, you will be asked to mark it.') + '</div>';
+    html += '<div class="memo-empty">' + t('memo_list_empty') + '</div>';
   }
   list.forEach(m => {
     const revs = (m.rev || []).map((r, i) => {
-      const nm = i === 0 ? offT('بعد يوم', '1 day') : offT('بعد أسبوع', '1 week');
-      if(r.done) return nm + ': ✅ ' + offT('تمت', 'done');
-      if(r.due <= now) return '<span class="due">' + nm + ': ' + offT('مستحقة الآن', 'due now') + '</span>';
-      return nm + ': ' + offT('يوم ', 'on ') + memoFmtDate(r.due);
+      const nm = i === 0 ? t('memo_review_1day') : t('memo_review_1week');
+      if(r.done) return nm + ': ✅ ' + t('memo_status_done');
+      if(r.due <= now) return '<span class="due">' + nm + ': ' + t('memo_status_due') + '</span>';
+      return nm + ': ' + t('memo_on_date') + memoFmtDate(r.due);
     }).join(' · ');
     const hasPending = (m.rev || []).some(r => !r.done);
     html += '<div class="memo-entry"><div class="memo-entry-title">' + escapeHtml(memoLabel(m)) + '</div>' +
-      '<div class="memo-entry-meta">' + offT('حُفظ ', 'Memorized ') + memoFmtDate(m.ts) + '<br>' + revs + '</div>' +
+      '<div class="memo-entry-meta">' + t('memo_memorized_prefix') + memoFmtDate(m.ts) + '<br>' + revs + '</div>' +
       '<div class="memo-entry-actions">' +
-        '<button type="button" data-act="open" data-id="' + m.id + '">' + offT('افتح', 'Open') + '</button>' +
-        (hasPending ? '<button type="button" data-act="done" data-id="' + m.id + '">' + offT('تمت المراجعة', 'Done reviewing') + '</button>' : '') +
-        '<button type="button" data-act="link" data-id="' + m.id + '">🔗 ' + offT('رابط', 'Link') + '</button>' +
-        '<button type="button" class="danger" data-act="del" data-id="' + m.id + '">' + offT('حذف', 'Remove') + '</button>' +
+        '<button type="button" data-act="open" data-id="' + m.id + '">' + t('memo_btn_open') + '</button>' +
+        (hasPending ? '<button type="button" data-act="done" data-id="' + m.id + '">' + t('memo_btn_done_review') + '</button>' : '') +
+        '<button type="button" data-act="link" data-id="' + m.id + '">🔗 ' + t('memo_btn_link') + '</button>' +
+        '<button type="button" class="danger" data-act="del" data-id="' + m.id + '">' + t('memo_btn_remove') + '</button>' +
       '</div></div>';
   });
   lg.innerHTML = html;
@@ -7605,7 +7599,7 @@ function renderMemoList(){
     } else if(act === 'del'){
       saveMemorized(all.filter(x => x.id !== id));
     } else if(act === 'link'){
-      copyTextToClipboard(memoShareUrl(m)).then(ok => showShortcutToast(ok ? offT('🔗 تم نسخ الرابط', '🔗 Link copied') : memoShareUrl(m), ok ? 2500 : 9000));
+      copyTextToClipboard(memoShareUrl(m)).then(ok => showShortcutToast(ok ? t('memo_link_copied') : memoShareUrl(m), ok ? 2500 : 9000));
       return;
     }
     renderMemoList();
@@ -8631,7 +8625,7 @@ async function getEstimatedTimings(readId, surahId){
   ayahTimingCache[cacheKey] = out;
   if(!estNoticeShown[key]){
     estNoticeShown[key] = true;
-    try{ showShortcutToast(offT('ℹ️ تمييز الآيات مع هذا القارئ تقديري وقد يتقدّم أو يتأخّر قليلًا', 'ℹ️ Ayah syncing for this reciter is estimated and may drift slightly'), 5000); }catch(e){}
+    try{ showShortcutToast(t('sync_estimated_note'), 5000); }catch(e){}
   }
   return out;
 }
@@ -8732,8 +8726,8 @@ function updateSyncSpeedUI(){
   if(val) val.textContent = ayahSyncSpeed.toFixed(2) + '×';
   const forEl = document.getElementById('sync-speed-for');
   if(forEl) forEl.textContent = applicable
-    ? offT('للقارئ الحالي: ', 'Current reciter: ') + reciter.name
-    : offT('لا ينطبق على هذا القارئ (التمييز تلقائي أو غير متاح)', 'Not applicable to this reciter (sync is automatic or unavailable)');
+    ? t('sync_current_reciter') + reciter.name
+    : t('sync_not_applicable');
 }
 
 /* ---------- معايرة المزامنة بالاستماع: اضغط على الآية التي تسمعها فعلًا فيُضبط معامل السرعة تلقائيًا ---------- */
@@ -8757,23 +8751,22 @@ function isCalibratablePlayback(surahId){
 function startSyncCalibration(){
   const reciter = RECITERS[selectedReciter] || RECITERS.husary;
   if(reciter.type !== 'timed'){
-    showShortcutToast(offT('المعايرة لا تنطبق على هذا القارئ', 'Calibration does not apply to this reciter'), 3500);
+    showShortcutToast(t('sync_calib_not_applicable'), 3500);
     return;
   }
   if(!isCalibratablePlayback()){
-    showShortcutToast(offT('شغّل التلاوة أولًا (P أو زر التشغيل أو التكرار)، وبعد نحو 30 ثانية اضغط Y ثم اضغط على الآية التي تسمعها',
-      'Start playback first (P, a play button, or repeat); after about 30 seconds press Y, then tap the ayah you are hearing'), 6500);
+    showShortcutToast(t('sync_calib_start_hint'), 6500);
     return;
   }
   closeSettingsModal();
   syncCalibActive = true;
   document.documentElement.setAttribute('data-sync-calib', 'on');
-  showShortcutToast(offT('👆 اضغط الآن على الآية التي تسمعها فعلًا', 'Tap the ayah you are actually hearing right now'), 8000);
+  showShortcutToast(t('sync_calib_tap_now'), 8000);
   clearTimeout(syncCalibTimer);
   syncCalibTimer = setTimeout(() => {
     if(syncCalibActive){
       cancelSyncCalibration();
-      showShortcutToast(offT('انتهت مهلة المعايرة', 'Calibration timed out'), 2500);
+      showShortcutToast(t('sync_calib_timeout'), 2500);
     }
   }, 25000);
 }
@@ -8781,21 +8774,20 @@ function applySyncCalibration(surahId, ayahId){
   const reciter = RECITERS[selectedReciter] || RECITERS.husary;
   if(!isCalibratablePlayback(surahId) || surahId !== currentSurahId){
     cancelSyncCalibration();
-    showShortcutToast(offT('توقّفت التلاوة، أعد المحاولة أثناء التشغيل', 'Playback stopped; try again while playing'), 3500);
+    showShortcutToast(t('sync_calib_playback_stopped'), 3500);
     return;
   }
   const audioMs = ayahAudioPlayer.currentTime * 1000;
   if(audioMs < 15000){
     cancelSyncCalibration();
-    showShortcutToast(offT('موضع التلاوة قريب جدًا من بداية الملف فلا تكفي الدقة؛ انتظر نحو 30 ثانية أو جرّب مع آية أبعد في السورة',
-      'The playback position is too close to the start of the file for accuracy; wait about 30 seconds or try with a later ayah'), 5000);
+    showShortcutToast(t('sync_calib_too_early'), 5000);
     return;
   }
   const list = ayahTimingCache[`${reciter.readId}_${surahId}`] || [];
   const item = list.find(x => x.ayah === ayahId);
   if(!item){
     cancelSyncCalibration();
-    showShortcutToast(offT('تعذّر قراءة توقيت هذه الآية', 'Could not read this ayah’s timing'), 3500);
+    showShortcutToast(t('sync_calib_no_timing'), 3500);
     return;
   }
   const target = (item.start_time + (item.end_time || (item.start_time + 8000))) / 2; // منتصف الآية بحسب الخط الزمني
@@ -8803,15 +8795,15 @@ function applySyncCalibration(surahId, ayahId){
   const clamped = raw < SYNC_SPEED_MIN || raw > SYNC_SPEED_MAX;
   cancelSyncCalibration();
   setAyahSyncSpeed(raw);
-  const msg = offT('✅ تمت المعايرة: ', '✅ Calibrated: ') + ayahSyncSpeed.toFixed(2) + '×'
-    + (clamped ? offT(' (وصلت للحد الأقصى المسموح؛ قد لا يكفي لهذا القارئ)', ' (hit the allowed limit; may not be enough for this reciter)') : '');
+  const msg = t('sync_calib_done') + ayahSyncSpeed.toFixed(2) + '×'
+    + (clamped ? t('sync_calib_at_limit') : '');
   showShortcutToast(msg, 4500);
 }
 // اختصار لوحة المفاتيح: يبدأ وضع المعايرة والتلاوة شغّالة دون فتح الإعدادات، وضغطة ثانية تلغيه
 function syncCalibShortcut(){
   if(syncCalibActive){
     cancelSyncCalibration();
-    showShortcutToast(offT('أُلغيت المعايرة', 'Calibration cancelled'), 2200);
+    showShortcutToast(t('sync_calib_cancelled'), 2200);
     return;
   }
   startSyncCalibration();
@@ -9032,7 +9024,7 @@ function updateMediaSession(surahId, ayahId){
     navigator.mediaSession.metadata = new MediaMetadata({
       title,
       artist: reciter.name || '',
-      album: document.documentElement.getAttribute('data-lang') === 'en' ? 'The Holy Quran' : 'القرآن الكريم',
+      album: t('app_title'),
       artwork: [
         { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
         { src: 'icon-192.png', sizes: '192x192', type: 'image/png' }
@@ -9173,18 +9165,18 @@ function updateVolumeUI(){
       btn.classList.toggle('muted', muted);
       btn.classList.toggle('low', !muted && pct < 50);
       btn.setAttribute('aria-pressed', muted ? 'true' : 'false');
-      const txt = muted ? offT('إلغاء كتم الصوت', 'Unmute') : offT('كتم الصوت', 'Mute');
+      const txt = muted ? t('vol_unmute') : t('vol_mute');
       btn.setAttribute('aria-label', txt); btn.title = txt;
       btn.disabled = !AUDIO_VOLUME_SUPPORTED;
     }
   });
-  const lbl = document.getElementById('volume-label'); if(lbl) lbl.textContent = offT('مستوى الصوت', 'Volume');
+  const lbl = document.getElementById('volume-label'); if(lbl) lbl.textContent = t('volume_level');
   const note = document.getElementById('volume-note');
   if(note){
     note.style.display = AUDIO_VOLUME_SUPPORTED ? 'none' : '';
-    note.textContent = offT('جهازك لا يسمح للتطبيق بتغيير مستوى الصوت — استخدم أزرار الصوت في الجهاز.', 'Your device does not let apps change the volume — use the device volume buttons.');
+    note.textContent = t('vol_device_blocked');
   }
-  const pill = document.getElementById('volume-pill'); if(pill) pill.setAttribute('aria-label', offT('مستوى الصوت', 'Volume'));
+  const pill = document.getElementById('volume-pill'); if(pill) pill.setAttribute('aria-label', t('volume_level'));
 }
 function persistAudioVolume(){
   try{
@@ -9213,7 +9205,7 @@ function nudgeAudioVolume(delta){
   const cur = (audioMuted ? 0 : Math.round(audioVolume * 100));
   changeAudioVolume(Math.min(100, Math.max(0, cur + delta)));
   showVolumePill();
-  showShortcutToast(offT(`🔊 مستوى الصوت ${Math.round(audioVolume * 100)}%`, `🔊 Volume ${Math.round(audioVolume * 100)}%`));
+  showShortcutToast(tf('vol_toast_level', {v1: Math.round(audioVolume * 100)}));
 }
 // الشريط العائم: يظهر عندما يبدأ المستخدم تشغيل آية/سورة/تكرار (وليس مع انتقال التلاوة تلقائيًا للآية التالية)،
 // ويختفي بعد 10 ثوانٍ من آخر تفاعل، أو بزر الإخفاء، ويعود مع كل تشغيل جديد من المستخدم
@@ -9272,14 +9264,14 @@ function setSleepTimer(value, silent){
   let msg;
   if(value === 'surah'){
     sleepTimer = { mode: 'surah', preset: 'surah', deadline: 0 };
-    msg = offT('😴 سيتوقف الاستماع عند نهاية السورة الحالية', '😴 Listening will stop at the end of the current surah');
+    msg = t('sleep_stop_at_surah_end');
   } else if(value && value !== 'off' && !isNaN(parseInt(value, 10))){
     const min = parseInt(value, 10);
     sleepTimer = { mode: 'minutes', preset: String(min), deadline: Date.now() + min * 60000 };
-    msg = offT(`😴 سيتوقف التشغيل بعد ${min} دقيقة`, `😴 Playback will stop in ${min} minutes`);
+    msg = tf('sleep_stop_in_min', {v1: min});
   } else {
     sleepTimer = { mode: null, preset: 'off', deadline: 0 };
-    msg = offT('أُلغي مؤقت النوم', 'Sleep timer cancelled');
+    msg = t('sleep_cancelled');
   }
   updateSleepTimerUI();
   if(!silent) showShortcutToast(msg);
@@ -9298,7 +9290,7 @@ function triggerSleepStop(){
   sleepFadeFactor = 1;
   applyAudioVolume(); // نعيد الصوت لمستواه كي لا تبدأ الجلسة التالية بصوت منخفض
   updateSleepTimerUI();
-  if(wasPlaying) showShortcutToast(offT('😴 توقّف التشغيل بحسب مؤقت النوم — تصبح على خير', '😴 Playback stopped by the sleep timer — good night'));
+  if(wasPlaying) showShortcutToast(t('sleep_stopped'));
 }
 function checkSleepTimer(){
   if(sleepTimer.mode !== 'minutes') return;
@@ -9311,21 +9303,21 @@ function checkSleepTimer(){
 function updateSleepTimerUI(){
   const sel = document.getElementById('sleep-select');
   const names = {
-    off: offT('بدون', 'Off'), '15': offT('بعد 15 دقيقة', 'In 15 minutes'), '30': offT('بعد 30 دقيقة', 'In 30 minutes'),
-    '45': offT('بعد 45 دقيقة', 'In 45 minutes'), '60': offT('بعد 60 دقيقة', 'In 60 minutes'), '90': offT('بعد 90 دقيقة', 'In 90 minutes'),
-    surah: offT('عند نهاية السورة الحالية', 'At the end of the current surah')
+    off: t('sleep_off'), '15': t('sleep_15'), '30': t('sleep_30'),
+    '45': t('sleep_45'), '60': t('sleep_60'), '90': t('sleep_90'),
+    surah: t('sleep_surah_end_option')
   };
   if(sel){
     Array.from(sel.options).forEach(o => { if(names[o.value]) o.textContent = names[o.value]; });
     if(sel.value !== sleepTimer.preset && Array.from(sel.options).some(o => o.value === sleepTimer.preset)) sel.value = sleepTimer.preset;
     // لو الاختصار اختار قيمة غير موجودة في القائمة نتركها كما هي
   }
-  const label = document.getElementById('sleep-label'); if(label) label.textContent = offT('مؤقت النوم', 'Sleep timer');
+  const label = document.getElementById('sleep-label'); if(label) label.textContent = t('sleep_title');
   const note = document.getElementById('sleep-note');
-  if(note) note.textContent = offT('يوقف التلاوة تلقائيًا مع خفض تدريجي للصوت في آخر 20 ثانية. تغيير مدة المؤقت أو إلغاؤه يعيد الصوت لمستواه.', 'Stops recitation automatically, fading the volume out over the last 20 seconds.');
+  if(note) note.textContent = t('sleep_desc');
   let remaining = '', chip = '';
   if(sleepTimer.mode === 'minutes'){ remaining = formatClock(sleepRemainingMs()); chip = '😴 ' + remaining; }
-  else if(sleepTimer.mode === 'surah'){ remaining = offT('نهاية السورة', 'Surah end'); chip = '😴 ' + offT('نهاية السورة', 'Surah end'); }
+  else if(sleepTimer.mode === 'surah'){ remaining = t('sleep_surah_end_short'); chip = '😴 ' + t('sleep_surah_end_short'); }
   const rem = document.getElementById('sleep-remaining'); if(rem) rem.textContent = remaining;
   const chipEl = document.getElementById('sleep-chip');
   if(chipEl){ chipEl.textContent = chip; chipEl.style.display = chip ? '' : 'none'; }
@@ -9359,7 +9351,7 @@ function ensureAyahAudioPlayer(){
   ayahAudioPlayer.addEventListener('error', () => {
     console.warn('تعذر تحميل تلاوة هذه الآية.');
     if(ayahAudioPlayer.getAttribute('src')){
-      showShortcutToast(offT('تعذر تحميل التلاوة، تأكد من الاتصال بالإنترنت', 'Could not load the recitation — check your internet connection'), 4000);
+      showShortcutToast(t('audio_load_failed'), 4000);
     }
     if(repeatState.active) stopAyahRepeat(); else if(listenState.active) stopFullSurahListen(); else stopAyahAudioUI();
   });
@@ -9568,9 +9560,7 @@ function playRepeatStep(){
     times: repeatState.timesEach
   }) + segmentInfo);
   if(repeatState.queue){
-    updateRepeatStatus(offT(
-      `🧱 تكرار تدريجي — الخطوة ${repeatState.queuePos + 1} من ${repeatState.queue.length} (آية ${repeatState.currentIndex})`,
-      `🧱 Progressive repeat — step ${repeatState.queuePos + 1} of ${repeatState.queue.length} (ayah ${repeatState.currentIndex})`));
+    updateRepeatStatus(tf('repeat_progressive_step', {v1: repeatState.queuePos + 1, v2: repeatState.queue.length, v3: repeatState.currentIndex}));
   }
 
   ensureAyahAudioPlayer();
@@ -9583,7 +9573,7 @@ function handleRepeatAdvance(){
   const rate = (ayahAudioPlayer && ayahAudioPlayer.playbackRate) || 1;
   const dur = (ayahAudioPlayer && isFinite(ayahAudioPlayer.duration) && ayahAudioPlayer.duration > 0) ? ayahAudioPlayer.duration : 4;
   const ms = Math.min(Math.max((dur / rate) * 1000 + 600, 1500), 60000);
-  updateRepeatStatus(offT('🎙 ردّد الآية الآن من حفظك…', '🎙 Recite the ayah now from memory…'));
+  updateRepeatStatus(t('repeat_recite_now'));
   clearTimeout(repeatState.pauseTimer);
   repeatState.pauseTimer = setTimeout(() => { if(repeatState.active) handleRepeatAdvanceNow(); }, ms);
 }
@@ -9606,7 +9596,7 @@ function getMemorized(){
 }
 function saveMemorized(list){ try{ localStorage.setItem(MEMO_KEY, JSON.stringify(list)); }catch(e){} }
 function memoLabel(m){
-  return offT('سورة ', 'Surah ') + surahRefName(m.s1, m.name) + ' — ' + offT('آيات ', 'ayahs ') + m.a1 + (m.a2 !== m.a1 ? '–' + m.a2 : '');
+  return t('memo_label_surah') + surahRefName(m.s1, m.name) + ' — ' + t('memo_label_ayahs') + m.a1 + (m.a2 !== m.a1 ? '–' + m.a2 : '');
 }
 function finishRepeatNaturally(){
   const st = repeatState;
@@ -9628,12 +9618,12 @@ function showMemorizedPrompt(info){
   overlay.className = 'repeat-dialog-overlay';
   overlay.innerHTML =
     '<div class="repeat-dialog" role="dialog" aria-modal="true">' +
-      '<h3>🎉 ' + offT('انتهى التكرار', 'Repetition finished') + '</h3>' +
+      '<h3>🎉 ' + t('memo_prompt_title') + '</h3>' +
       '<p class="rd-memo-text">' + escapeHtml(memoLabel(info)) + '<br>' +
-        offT('هل تريد تعليمه كمحفوظ؟ سنقترح عليك مراجعته بعد يوم وبعد أسبوع.', 'Mark it as memorized? We will suggest reviewing it after one day and after one week.') + '</p>' +
+        t('memo_prompt_body') + '</p>' +
       '<div class="rd-actions">' +
-        '<button type="button" class="rd-start" id="memo-yes">✅ ' + offT('تم حفظه', 'Memorized') + '</button>' +
-        '<button type="button" class="rd-cancel" id="memo-no">' + offT('لاحقًا', 'Not yet') + '</button>' +
+        '<button type="button" class="rd-start" id="memo-yes">✅ ' + t('memo_prompt_yes') + '</button>' +
+        '<button type="button" class="rd-cancel" id="memo-no">' + t('memo_prompt_later') + '</button>' +
       '</div></div>';
   document.body.appendChild(overlay);
   const close = () => overlay.remove();
@@ -9647,9 +9637,8 @@ function showMemorizedPrompt(info){
     saveMemorized(list);
     close();
     renderMemoReviewBanner();
-    const fmt = d => new Date(d).toLocaleDateString(document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'ar-EG', { day:'numeric', month:'short' });
-    showShortcutToast(offT('تم التسجيل ✅ مراجعة أولى ' + fmt(now + DAY) + '، وثانية ' + fmt(now + 7 * DAY),
-      'Saved ✅ First review ' + fmt(now + DAY) + ', second ' + fmt(now + 7 * DAY)), 6000);
+    const fmt = d => new Date(d).toLocaleDateString(offDateLocale(), { day:'numeric', month:'short' });
+    showShortcutToast(tf('memo_saved_reviews', {v1: fmt(now + DAY), v2: fmt(now + 7 * DAY)}), 6000);
   });
 }
 function renderMemoReviewBanner(){
@@ -9665,13 +9654,13 @@ function renderMemoReviewBanner(){
       <div class="cc-info">
         <div class="cc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
         <div class="cc-text">
-          <div class="cc-label">${offT('مراجعة محفوظ', 'Review memorized')} (${d.i === 0 ? offT('بعد يوم', '1 day') : offT('بعد أسبوع', '1 week')})</div>
+          <div class="cc-label">${t('memo_btn_review')} (${d.i === 0 ? t('memo_review_1day') : t('memo_review_1week')})</div>
           <div class="cc-title">${escapeHtml(memoLabel(d.m))}</div>
         </div>
       </div>
       <div class="cc-actions"><div class="cc-row">
-        <button class="cc-go" onclick="openSurah(${d.m.s1}, ${d.m.a1})">${offT('افتح', 'Open')}</button>
-        <button class="cc-go" onclick="markMemoReviewed('${d.m.id}', ${d.i})">${offT('تمت المراجعة', 'Done reviewing')}</button>
+        <button class="cc-go" onclick="openSurah(${d.m.s1}, ${d.m.a1})">${t('memo_btn_open')}</button>
+        <button class="cc-go" onclick="markMemoReviewed('${d.m.id}', ${d.i})">${t('memo_btn_done_review')}</button>
       </div></div>
     </div>`).join('');
 }
@@ -9940,14 +9929,14 @@ function startRepeatForRange(from, to){
 }
 function repeatWholeSurahFromGesture(){
   if(startRepeatForRange(1, currentVerseList.length)){
-    showShortcutToast(offT(`↻ تكرار السورة كاملة — كل آية ${repeatState.timesEach} مرات`, `↻ Repeating the whole surah — each ayah ${repeatState.timesEach}×`));
+    showShortcutToast(tf('repeat_whole_surah_toast', {v1: repeatState.timesEach}));
   }
 }
 function repeatSingleAyahFromGesture(surahId, ayahId){
   const idx = currentVerseList.findIndex(v => v.surahId === surahId && v.ayahId === ayahId) + 1;
   if(idx < 1){ playAyahAudio(surahId, ayahId, getAyahCardId(surahId, ayahId)); return; }
   if(startRepeatForRange(idx, idx)){
-    showShortcutToast(offT(`↻ تكرار الآية ${ayahId} — ${repeatState.timesEach} مرات`, `↻ Repeating ayah ${ayahId} — ${repeatState.timesEach}×`));
+    showShortcutToast(tf('repeat_ayah_toast', {v1: ayahId, v2: repeatState.timesEach}));
   }
 }
 /* ---------- نافذة التكرار عند الضغط المطوّل ----------
@@ -9999,36 +9988,36 @@ function openRepeatDialog(mode, surahId, ayahId, pre){
   overlay.className = 'repeat-dialog-overlay';
   overlay.innerHTML =
     '<div class="repeat-dialog" role="dialog" aria-modal="true" aria-labelledby="repeat-dialog-title">' +
-      '<h3 id="repeat-dialog-title">' + offT('تكرار للحفظ', 'Repeat for memorizing') + '</h3>' +
+      '<h3 id="repeat-dialog-title">' + t('repeat_dlg_title') + '</h3>' +
       '<div class="rd-grid">' +
-        '<label>' + offT('من آية (الترتيب)', 'From ayah (position)') +
+        '<label>' + t('repeat_dlg_from') +
           '<input type="number" id="rd-from" inputmode="numeric" min="1" max="' + total + '" value="' + initFrom + '">' +
           '<small id="rd-from-lbl"></small></label>' +
-        '<label>' + offT('إلى آية (الترتيب)', 'To ayah (position)') +
+        '<label>' + t('repeat_dlg_to') +
           '<input type="number" id="rd-to" inputmode="numeric" min="1" max="' + total + '" value="' + initTo + '">' +
           '<small id="rd-to-lbl"></small></label>' +
-        '<label>' + offT('تكرار كل آية', 'Repeats per ayah') +
+        '<label>' + t('repeat_dlg_per_ayah') +
           '<input type="number" id="rd-times" inputmode="numeric" min="1" max="50" value="' + preTimes + '"></label>' +
-        '<label>' + offT('تكرار الفقرة كاملة', 'Repeats of the whole passage') +
+        '<label>' + t('repeat_dlg_passage') +
           '<input type="number" id="rd-seg" inputmode="numeric" min="1" max="50" value="' + preSeg + '"></label>' +
       '</div>' +
       '<div class="rd-options">' +
         '<label class="rd-check"><input type="checkbox" id="rd-progressive"' + (saved.progressive ? ' checked' : '') + '>' +
-          '<span>' + offT('تكرار تدريجي (بناء الحفظ): آية، ثم آية+آية، وهكذا', 'Progressive build: ayah 1, then 1+2, then 1+2+3…') + '</span></label>' +
+          '<span>' + t('memo_progressive_label') + '</span></label>' +
         '<label class="rd-check"><input type="checkbox" id="rd-pause"' + (saved.pauseRecite ? ' checked' : '') + '>' +
-          '<span>' + offT('وقفة للترديد: يسكت القارئ بعد كل آية لتردّدها أنت', 'Recite pause: silence after each ayah so you repeat it') + '</span></label>' +
+          '<span>' + t('memo_recite_pause_label') + '</span></label>' +
         '<label class="rd-check"><input type="checkbox" id="rd-hide"' + (saved.hideProgressive ? ' checked' : '') + '>' +
-          '<span>' + offT('إخفاء النص تدريجيًا مع زيادة التكرار', 'Gradually hide the text as repeats increase') + '</span></label>' +
+          '<span>' + t('memo_hide_text_label') + '</span></label>' +
       '</div>' +
-      '<label class="rd-speed">' + offT('سرعة التشغيل', 'Playback speed') +
+      '<label class="rd-speed">' + t('repeat_dlg_speed') +
         '<select id="rd-speed">' +
           [0.75, 1, 1.25].map(v => '<option value="' + v + '"' + (v === curSpeed ? ' selected' : '') + '>' + v + '×</option>').join('') +
         '</select></label>' +
       '<div class="rd-summary" id="rd-summary"></div>' +
-      '<button type="button" class="rd-share" id="rd-share">🔗 ' + offT('نسخ رابط هذا المقطع', 'Copy link to this passage') + '</button>' +
+      '<button type="button" class="rd-share" id="rd-share">🔗 ' + t('repeat_dlg_copy_link') + '</button>' +
       '<div class="rd-actions">' +
-        '<button type="button" class="rd-start" id="rd-start">▶ ' + offT('ابدأ التكرار', 'Start') + '</button>' +
-        '<button type="button" class="rd-cancel" id="rd-cancel">' + offT('إلغاء', 'Cancel') + '</button>' +
+        '<button type="button" class="rd-start" id="rd-start">▶ ' + t('repeat_dlg_start') + '</button>' +
+        '<button type="button" class="rd-cancel" id="rd-cancel">' + t('khatma_cancel_btn') + '</button>' +
       '</div>' +
     '</div>';
   document.body.appendChild(overlay);
@@ -10040,7 +10029,7 @@ function openRepeatDialog(mode, surahId, ayahId, pre){
     const it = currentVerseList[i - 1];
     if(!it) return '';
     const sur = (typeof QURAN !== 'undefined' && QURAN) ? QURAN.find(x => x.id === it.surahId) : null;
-    return (sur ? sur.name + ' — ' : '') + offT('آية ', 'ayah ') + it.ayahId;
+    return (sur ? sur.name + ' — ' : '') + t('repeat_label_ayah') + it.ayahId;
   };
   const progEl = $('rd-progressive');
   const pauseEl = $('rd-pause'), hideEl = $('rd-hide');
@@ -10058,14 +10047,10 @@ function openRepeatDialog(mode, surahId, ayahId, pre){
     const n = r.to - r.from + 1;
     if(progEl.checked){
       const q = buildProgressiveQueue(r.from, r.to, r.times, r.seg);
-      $('rd-summary').textContent = offT(
-        `تدريجي: ${n} خطوة، إجمالي ${q.length} تشغيلة` + (q.length > RD_MAX_QUEUE ? ' — كبير جدًا، قلّل النطاق أو التكرار' : ''),
-        `Progressive: ${n} steps, ${q.length} plays in total` + (q.length > RD_MAX_QUEUE ? ' — too large, reduce range or repeats' : ''));
+      $('rd-summary').textContent = tf('repeat_progressive_summary', {v1: n, v2: q.length}) + (q.length > RD_MAX_QUEUE ? t('repeat_plan_too_large_hint') : '');
       return;
     }
-    $('rd-summary').textContent = offT(
-      `${n} آية × ${r.times} مرات، والفقرة ${r.seg} مرة ← إجمالي ${n * r.times * r.seg} تشغيلة`,
-      `${n} ayah(s) × ${r.times}, passage ${r.seg}× → ${n * r.times * r.seg} plays in total`);
+    $('rd-summary').textContent = tf('repeat_summary', {v1: n, v2: r.times, v3: r.seg, v4: n * r.times * r.seg});
   };
   const close = () => { overlay.remove(); document.removeEventListener('keydown', onKey, true); };
   const onKey = e => {
@@ -10087,14 +10072,14 @@ function openRepeatDialog(mode, surahId, ayahId, pre){
     try{ localStorage.setItem('repeat_dialog_prefs', JSON.stringify({ times: r.times, seg: r.seg, progressive: !!progEl.checked, pauseRecite: opts.pauseRecite, hideProgressive: opts.hideProgressive })); }catch(e){}
     if(progEl.checked){
       const q = buildProgressiveQueue(r.from, r.to, r.times, r.seg);
-      if(q.length > RD_MAX_QUEUE){ showShortcutToast(offT('الخطة كبيرة جدًا — قلّل النطاق أو عدد التكرار', 'Plan too large — reduce range or repeats')); return; }
+      if(q.length > RD_MAX_QUEUE){ showShortcutToast(t('repeat_plan_too_large')); return; }
       close();
       window.__rdQueue = q;
       window.__rdOpts = opts;
       const startedQ = startRepeatForRange(r.from, r.to);
       window.__rdOpts = null;
       if(!startedQ) window.__rdQueue = null;
-      else showShortcutToast(offT(`🧱 تكرار تدريجي من ${r.from} إلى ${r.to}`, `🧱 Progressive repeat ${r.from}–${r.to}`));
+      else showShortcutToast(tf('repeat_progressive_toast', {v1: r.from, v2: r.to}));
       return;
     }
     close();
@@ -10102,9 +10087,7 @@ function openRepeatDialog(mode, surahId, ayahId, pre){
     const started = startRepeatForRange(r.from, r.to);
     window.__rdOpts = null;
     if(started){
-      showShortcutToast(offT(
-        `↻ تكرار من ${r.from} إلى ${r.to} — كل آية ${r.times} مرات، والفقرة ${r.seg} مرة`,
-        `↻ Repeating ${r.from}–${r.to} — each ayah ${r.times}×, passage ${r.seg}×`));
+      showShortcutToast(tf('repeat_start_toast', {v1: r.from, v2: r.to, v3: r.times, v4: r.seg}));
     }
   };
   progEl.addEventListener('change', refresh);
@@ -10114,7 +10097,7 @@ function openRepeatDialog(mode, surahId, ayahId, pre){
     const a = currentVerseList[r.from - 1], b = currentVerseList[r.to - 1];
     if(!a || !b) return;
     if(a.surahId !== b.surahId){
-      showShortcutToast(offT('المشاركة بالرابط لمقطع داخل سورة واحدة فقط', 'Link sharing works for a passage inside one surah only'));
+      showShortcutToast(t('share_link_one_surah_only'));
       return;
     }
     const spd = parseFloat((overlay.querySelector('#rd-speed') || {}).value) || 1;
@@ -10123,7 +10106,7 @@ function openRepeatDialog(mode, surahId, ayahId, pre){
       '&t=' + r.times + '&g=' + r.seg + '&pr=' + (progEl.checked ? 1 : 0) +
       '&pa=' + (pauseEl.checked ? 1 : 0) + '&hd=' + (hideEl.checked ? 1 : 0) + '&sp=' + spd;
     copyTextToClipboard(url).then(ok => {
-      showShortcutToast(ok ? offT('🔗 تم نسخ الرابط', '🔗 Link copied') : offT('تعذر النسخ: ' + url, 'Copy failed: ' + url), ok ? 2500 : 9000);
+      showShortcutToast(ok ? t('memo_link_copied') : tf('share_copy_failed', {v1: url}), ok ? 2500 : 9000);
     });
   });
   $('rd-start').addEventListener('click', go);
@@ -11536,16 +11519,16 @@ function buildAyahJumpRows(query){
     numericOnly = true;
     const surah = QURAN.find(x => x.id === parseInt(m[1], 10));
     const ayah = parseInt(m[2], 10);
-    if(surah && ayah >= 1 && ayah <= surah.total_verses) rows.push(row(surah, ayah, offT('الانتقال إلى', 'Go to')));
+    if(surah && ayah >= 1 && ayah <= surah.total_verses) rows.push(row(surah, ayah, t('jump_go_to')));
   } else if(/^\d{1,3}$/.test(q)){
     numericOnly = true;
     const n = parseInt(q, 10);
     const cur = inReadView && currentSurahId ? QURAN.find(x => x.id === currentSurahId) : null;
-    if(cur && n >= 1 && n <= cur.total_verses) rows.push(row(cur, n, offT('الانتقال إلى', 'Go to')));
+    if(cur && n >= 1 && n <= cur.total_verses) rows.push(row(cur, n, t('jump_go_to')));
     const target = QURAN.find(x => x.id === n);
     if(target && (!cur || target.id !== cur.id)){
       rows.push(`<div class="ayah-search-result ayah-search-jump" onclick="openSurahFromSearch(${target.id})">
-        <div class="ayah-search-meta">↩ ${offT('فتح', 'Open')} ${t('surah_word')} ${surahRefName(target)}</div>
+        <div class="ayah-search-meta">↩ ${t('jump_btn_open')} ${t('surah_word')} ${surahRefName(target)}</div>
         <div class="ayah-search-snippet">${target.total_verses} ${t('ayah_word')}</div></div>`);
     }
   }
@@ -11586,7 +11569,7 @@ function renderAyahSearchResults(query, dropdownId, includeApprox){
       <div class="ayah-search-snippet">${buildAyahSnippet(r)}</div>
     </div>
   `).join('') + (truncated ? `<div class="ayah-search-more">${t('top_results_prefix')} ${MAX_AYAH_RESULTS} ${t('results_word')} — ${t('refine_search_suffix')}</div>` : '')
-    + (approxHidden ? `<div class="ayah-search-more ayah-search-approx" role="button" tabindex="0" onclick="event.stopPropagation(); showApproxAyahResults()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();showApproxAyahResults();}">${offT(`إظهار ${approxHidden} نتيجة تقريبية أيضًا`, `Also show ${approxHidden} approximate matches`)}</div>` : '');
+    + (approxHidden ? `<div class="ayah-search-more ayah-search-approx" role="button" tabindex="0" onclick="event.stopPropagation(); showApproxAyahResults()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();showApproxAyahResults();}">${tf('search_show_approx', {v1: approxHidden})}</div>` : '');
 
   dropdown.style.display = 'block';
 }
@@ -11610,7 +11593,7 @@ function showBackToSearchBtn(){
     b.onclick = backToAyahSearchResults;
     document.body.appendChild(b);
   }
-  b.textContent = '↩ ' + offT('نتائج البحث', 'Search results');
+  b.textContent = '↩ ' + t('search_back_btn');
   b.style.display = 'block';
 }
 function hideBackToSearchBtn(){
@@ -11671,8 +11654,8 @@ function renderSearchHistory(inputId, dropdownId){
   const arr = getSearchHistory();
   if(!arr.length){ return; }
   dd.innerHTML = '<div class="ayah-search-more" style="display:flex;justify-content:space-between;align-items:center;">'
-    + '<span>' + offT('عمليات البحث السابقة', 'Recent searches') + '</span>'
-    + '<span role="button" tabindex="0" style="cursor:pointer;color:var(--accent);" onmousedown="event.preventDefault()" onclick="event.stopPropagation(); clearSearchHistory(\'' + inputId + '\',\'' + dropdownId + '\')">' + offT('مسح الكل', 'Clear all') + '</span></div>'
+    + '<span>' + t('search_history_title') + '</span>'
+    + '<span role="button" tabindex="0" style="cursor:pointer;color:var(--accent);" onmousedown="event.preventDefault()" onclick="event.stopPropagation(); clearSearchHistory(\'' + inputId + '\',\'' + dropdownId + '\')">' + t('trail_clear') + '</span></div>'
     + arr.map((q, i) => '<div class="ayah-search-result" style="display:flex;justify-content:space-between;align-items:center;gap:8px;" onmousedown="event.preventDefault()" onclick="useSearchHistory(' + i + ',\'' + inputId + '\',\'' + dropdownId + '\')">'
       + '<div class="ayah-search-snippet" style="flex:1;">🕘 ' + escHtmlHist(q) + '</div>'
       + '<span role="button" aria-label="delete" style="padding:4px 8px;cursor:pointer;opacity:.7;" onclick="event.stopPropagation(); deleteSearchHistoryItem(' + i + ',\'' + inputId + '\',\'' + dropdownId + '\')">✕</span></div>').join('');
@@ -11790,7 +11773,7 @@ function onAyahSearchKeydown(e){
   function decorate(dd){
     if(!dd) return;
     dd.setAttribute('role', 'listbox');
-    dd.setAttribute('aria-label', offT('نتائج البحث في الآيات', 'Ayah search results'));
+    dd.setAttribute('aria-label', t('search_ayah_results_title'));
     dd.querySelectorAll('.ayah-search-result').forEach(r => {
       if(r.getAttribute('role') !== 'option'){ r.setAttribute('role', 'option'); }
       if(!r.hasAttribute('tabindex')) r.setAttribute('tabindex', '0');
@@ -11845,7 +11828,7 @@ function onAyahSearchKeydown(e){
 (function(){
   function g(id){ return document.getElementById(id); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-  function num(v){ return (Math.round(v * 10) / 10).toLocaleString(document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'ar-EG'); }
+  function num(v){ return (Math.round(v * 10) / 10).toLocaleString(offDateLocale()); }
   function dstr(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
   function safe(fn, dflt){ try{ var v = fn(); return v == null ? dflt : v; }catch(e){ return dflt; } }
   function row(k, v, sub){ return '<div class="st-row"><span class="st-k">' + esc(k) + '</span><span class="st-v">' + v + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></div>'; }
@@ -11880,7 +11863,7 @@ function onAyahSearchKeydown(e){
     var h = '';
     // الملخص
     h += '<div class="khatma-stats-grid">';
-    h += '<div class="khatma-stat"><div class="khatma-stat-value">' + (S.plans.length ? esc(offT(num(S.weekDays) + ' من ' + num(7), S.weekDays + ' of 7')) : '—') + '</div><div class="khatma-stat-label">' + esc(t('stats_week_days')) + '</div></div>';
+    h += '<div class="khatma-stat"><div class="khatma-stat-value">' + (S.plans.length ? esc(tf('stats_week_days_short', {v1: num(S.weekDays), v2: num(7)})) : '—') + '</div><div class="khatma-stat-label">' + esc(t('stats_week_days')) + '</div></div>';
     h += '<div class="khatma-stat"><div class="khatma-stat-value">' + (S.plans.length ? num(S.cur) : '—') + '</div><div class="khatma-stat-label">' + esc(t('stats_streak')) + '</div>' + (S.plans.length ? '<div class="khatma-stat-sub">' + esc(tf('stats_streak_best', { n: num(S.best) })) + '</div>' : '') + '</div>';
     h += '<div class="khatma-stat"><div class="khatma-stat-value">' + num(memo.length) + '</div><div class="khatma-stat-label">' + esc(t('stats_memo')) + '</div><div class="khatma-stat-sub">' + esc(t('stats_memo_sub')) + '</div></div>';
     h += '<div class="khatma-stat"><div class="khatma-stat-value">' + num(khatmasDone) + '</div><div class="khatma-stat-label">' + esc(t('stats_khatmas')) + '</div></div>';
@@ -11893,8 +11876,8 @@ function onAyahSearchKeydown(e){
     var posTxt = '—', posSub = '';
     if(pos && pos.surahId && pos.ayahId){
       var nm = pos.surahName || safe(function(){ return QURAN.find(function(s){ return s.id === pos.surahId; }).name; }, '');
-      posTxt = esc(offT('سورة ', 'Surah ') + surahRefName(pos.surahId, nm) + ' — ' + offT('الآية ', 'ayah ') + pos.ayahId);
-      if(pos.ts) posSub = new Date(pos.ts).toLocaleDateString(document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'ar-EG', { day:'numeric', month:'long', year:'numeric' });
+      posTxt = esc(t('memo_label_surah') + surahRefName(pos.surahId, nm) + ' — ' + t('stats_ayah_prefix') + pos.ayahId);
+      if(pos.ts) posSub = new Date(pos.ts).toLocaleDateString(offDateLocale(), { day:'numeric', month:'long', year:'numeric' });
     }
     h += '<div class="st-section"><h3 class="st-section-title">' + esc(t('stats_sec_reading')) + '</h3><div class="st-card">';
     h += row(t('stats_last_pos'), pos ? posTxt : esc(t('stats_no_pos')), posSub);
@@ -13229,7 +13212,7 @@ function renderReadingBgPanel(){
       tabs.appendChild(t);
     });
   }
-  const labels = { islamic: offT('إسلامي', 'Islamic'), nature: offT('طبيعة', 'Nature'), background: offT('خلفيات', 'Backgrounds') };
+  const labels = { islamic: t('share_photo_cat_islamic'), nature: t('share_photo_cat_nature'), background: t('share_photo_cat_backgrounds') };
   tabs.querySelectorAll('.share-photo-tab').forEach(t => {
     const sel = t.dataset.cat === readingBgCat;
     t.textContent = labels[t.dataset.cat]; t.classList.toggle('selected', sel); t.setAttribute('aria-selected', sel ? 'true' : 'false');
@@ -13426,7 +13409,7 @@ function fillAudioOfflineSelect(){
   if(!sel || typeof QURAN_DATA === 'undefined') return;
   const prev = sel.value;
   const isEn = document.documentElement.getAttribute('data-lang') === 'en';
-  let html = '<option value="current">' + (isEn ? 'Currently open surah' : 'السورة المفتوحة حاليًا') + '</option>';
+  let html = '<option value="current">' + (t('ui_currently_open_surah')) + '</option>';
   QURAN_DATA.forEach(x => {
     html += '<option value="' + x.id + '">' + x.id + '. ' + (isEn ? (x.transliteration || x.name) : x.name) + '</option>';
   });
@@ -13454,7 +13437,7 @@ function decorateAudioOfflineSelect(have, reciter){
   Array.prototype.forEach.call(sel.options, o => {
     let base, st;
     if(o.value === 'current'){
-      base = isEn ? 'Currently open surah' : 'السورة المفتوحة حاليًا';
+      base = t('ui_currently_open_surah');
       st = (typeof currentSurahId !== 'undefined' && currentSurahId) ? byId[currentSurahId] : null;
     } else {
       const x = QURAN_DATA.find(q => String(q.id) === o.value);
@@ -13468,7 +13451,7 @@ function decorateAudioOfflineSelect(have, reciter){
   if(legend){
     let txt = offlineLegendText();
     if(full || part){
-      txt += '\n' + offT('لهذا القارئ: ', 'For this reciter: ') + offlineSurahCountText(full) + offT(' كاملة', ' complete') + (part ? (' + ' + offlineSurahCountText(part) + offT(' جزئيًا', ' partial')) : '');
+      txt += '\n' + t('off_audio_for_reciter') + offlineSurahCountText(full) + t('off_audio_complete') + (part ? (' + ' + offlineSurahCountText(part) + t('off_audio_partial')) : '');
     }
     legend.style.whiteSpace = 'pre-line';
     legend.textContent = txt;
@@ -13511,8 +13494,8 @@ function decorateAudioOfflineSelect(have, reciter){
       parts.push('\u2068' + r.name + '\u2069 — ' + offlineSurahCountText(complete));   // عزل اتجاه الاسم العربي داخل جملة إنجليزية
     });
     overview.textContent = parts.length
-      ? offT('المحمّل حاليًا: ', 'Downloaded now: ') + parts.join(' • ')
-      : offT('لا توجد تلاوة محمّلة بعد.', 'No audio downloaded yet.');
+      ? t('off_tafsir_downloaded_now') + parts.join(' • ')
+      : t('off_audio_none');
   }
 }
 async function refreshAudioOfflineStatus(){
@@ -13520,9 +13503,9 @@ async function refreshAudioOfflineStatus(){
   const reciterEl = audioDlEl('audio-dl-reciter'), storageEl = audioDlEl('audio-dl-storage');
   if(!startBtn || audioDlAbort) return;
   const reciter = RECITERS[selectedReciter] || RECITERS.husary;
-  if(reciterEl) reciterEl.textContent = offT('القارئ المختار: ', 'Selected reciter: ') + getReciterName();
+  if(reciterEl) reciterEl.textContent = t('off_audio_selected_reciter') + getReciterName();
   if(!audioDlSupported()){
-    audioDlSetStatus(offT('التحميل غير مدعوم في هذا المتصفح.', 'Downloading is not supported in this browser.'), 'err');
+    audioDlSetStatus(t('off_audio_download_unsupported'), 'err');
     startBtn.disabled = clearOne.disabled = clearAll.disabled = true;
     return;
   }
@@ -13532,24 +13515,24 @@ async function refreshAudioOfflineStatus(){
   clearAll.disabled = have.size === 0;
   try{ decorateAudioOfflineSelect(have, reciter); } catch(e){}
   if(!surahId){
-    audioDlSetStatus(offT('افتح سورة أو اختر سورة من القائمة.', 'Open a surah or choose one from the list.'));
+    audioDlSetStatus(t('off_audio_open_surah'));
     startBtn.disabled = true; clearOne.disabled = true;
   } else {
     const urls = audioDlUrls(surahId, reciter);
     const n = urls.filter(u => have.has(u)).length;
     const all = urls.length > 0 && n === urls.length;
-    if(all) audioDlSetStatus(offT('✓ التلاوة محمّلة وتعمل بدون إنترنت.', '✓ Downloaded — plays without internet.'), 'ok');
-    else if(n > 0) audioDlSetStatus(offT('محمّل جزئيًا: ' + n + ' من ' + urls.length + ' ملف.', 'Partially downloaded: ' + n + ' of ' + urls.length + ' files.'));
-    else audioDlSetStatus(offT('غير محمّلة بعد.', 'Not downloaded yet.'));
+    if(all) audioDlSetStatus(t('off_audio_done'), 'ok');
+    else if(n > 0) audioDlSetStatus(tf('off_audio_partial_count', {v1: n, v2: urls.length}));
+    else audioDlSetStatus(t('off_audio_not_downloaded'));
     startBtn.disabled = all;
     clearOne.disabled = n === 0;
   }
   if(storageEl){
-    let txt = offT('عدد الملفات الصوتية المحمّلة: ', 'Downloaded audio files: ') + have.size;
+    let txt = t('off_audio_files_count') + have.size;
     try{
       if(navigator.storage && navigator.storage.estimate){
         const est = await navigator.storage.estimate();
-        if(est && est.usage) txt += ' — ' + offT('مساحة التخزين المستخدمة لهذا الموقع: ', 'Storage used by this site: ') + audioDlFmtMB(est.usage);
+        if(est && est.usage) txt += ' — ' + t('off_storage_used_label') + audioDlFmtMB(est.usage);
       }
     }catch(e){}
     storageEl.textContent = txt;
@@ -13568,8 +13551,8 @@ async function startAudioOfflineDownload(){
   const single = reciter.type !== 'ayah';
   if(single || todo.length > 40){
     const msg = single
-      ? offT('سيتم تحميل ملف صوتي واحد للسورة كاملة، وقد يكون كبيرًا (عشرات الميجابايت). هل تريد المتابعة؟', 'One audio file for the whole surah will be downloaded and it can be large (tens of MB). Continue?')
-      : offT('سيتم تحميل ' + todo.length + ' ملفًا صوتيًا، وقد يصل الحجم إلى عشرات الميجابايت. هل تريد المتابعة؟', todo.length + ' audio files will be downloaded, possibly tens of MB in total. Continue?');
+      ? t('off_audio_confirm_one')
+      : tf('off_audio_confirm_many', {v1: todo.length});
     if(!window.confirm(msg)) return;
   }
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
@@ -13579,7 +13562,7 @@ async function startAudioOfflineDownload(){
   const prog = audioDlEl('audio-dl-progress');
   if(single){
     prog.removeAttribute('value');
-    audioDlSetStatus(offT('جاري تحميل الملف… قد يستغرق وقتًا.', 'Downloading… this may take a while.'));
+    audioDlSetStatus(t('off_audio_downloading'));
   } else {
     prog.max = todo.length; prog.value = 0;
     audioDlSetStatus('0 / ' + todo.length);
@@ -13611,9 +13594,9 @@ async function startAudioOfflineDownload(){
   if(aborted){
     await refreshAudioOfflineStatus();
   } else if(failed && !done){
-    audioDlSetStatus(offT('تعذر التحميل. تأكد من الاتصال بالإنترنت، وقد لا يسمح خادم هذا القارئ بحفظ التلاوة على الجهاز.', 'Download failed. Check your connection — this reciter\'s server may not allow saving audio on the device.'), 'err');
+    audioDlSetStatus(t('off_audio_download_failed'), 'err');
   } else if(failed){
-    audioDlSetStatus(offT('تم تحميل ' + done + ' ملف وتعذر ' + failed + '. اضغط تحميل لإعادة المحاولة للباقي.', done + ' files downloaded, ' + failed + ' failed. Press download to retry the rest.'), 'err');
+    audioDlSetStatus(tf('off_audio_finished_partial', {v1: done, v2: failed}), 'err');
     audioDlEl('audio-dl-start').disabled = false;
   } else {
     await refreshAudioOfflineStatus();
@@ -13623,7 +13606,7 @@ function cancelAudioOfflineDownload(){ if(audioDlAbort) audioDlAbort.abort(); }
 async function clearAudioOfflineSelection(){
   const surahId = audioDlSurahId();
   if(!surahId || !audioDlSupported()) return;
-  if(!window.confirm(offT('حذف التلاوة المحمّلة لهذه السورة (للقارئ المختار)؟', 'Delete the downloaded audio for this surah (selected reciter)?'))) return;
+  if(!window.confirm(t('off_audio_delete_confirm'))) return;
   const reciter = RECITERS[selectedReciter] || RECITERS.husary;
   const cache = await caches.open(AUDIO_OFFLINE_CACHE);
   await Promise.all(audioDlUrls(surahId, reciter).map(u => cache.delete(u)));
@@ -13632,7 +13615,7 @@ async function clearAudioOfflineSelection(){
 }
 async function clearAllAudioOffline(){
   if(!audioDlSupported()) return;
-  if(!window.confirm(offT('حذف كل التلاوات المحمّلة من هذا الجهاز؟', 'Delete all downloaded audio from this device?'))) return;
+  if(!window.confirm(t('off_audio_delete_all_confirm'))) return;
   try{ await caches.delete(AUDIO_OFFLINE_CACHE); }catch(e){}
   audioDlNotifySW();
   await refreshAudioOfflineStatus();
@@ -13670,9 +13653,9 @@ function syncHeaderListenBtn(){
   // إعلان تغيّر الحالة لقارئ الشاشة (تحميل / تشغيل / إيقاف) دون تكرار نفس الحالة
   const state = !inSurah ? 'hidden' : (loading ? 'loading' : (playing ? 'playing' : 'idle'));
   if(headerListenLastState !== null && state !== headerListenLastState && state !== 'hidden' && headerListenLastState !== 'hidden'){
-    if(state === 'loading') announceSR(offT('جاري تحميل التلاوة', 'Loading recitation'));
-    else if(state === 'playing') announceSR(offT('بدأت التلاوة', 'Recitation playing'));
-    else if(state === 'idle') announceSR(offT('توقفت التلاوة', 'Recitation stopped'));
+    if(state === 'loading') announceSR(t('audio_state_loading'));
+    else if(state === 'playing') announceSR(t('audio_state_playing'));
+    else if(state === 'idle') announceSR(t('audio_state_stopped'));
   }
   headerListenLastState = state;
 }
@@ -13703,12 +13686,12 @@ function startSurahLoopFromGesture(){
   if(!surah) return;
   if(repeatState.active && repeatState.loopForever){
     stopAyahRepeat();
-    showShortcutToast(offT('أُلغي تكرار السورة', 'Surah loop cancelled'));
+    showShortcutToast(t('loop_cancelled'));
     return;
   }
   if(listenState.active && listenState.loop){
     listenState.loop = false; syncHeaderListenBtn();
-    showShortcutToast(offT('أُلغي تكرار السورة، سيستمر الاستماع حسب إعدادك', 'Surah loop cancelled — listening continues as set'));
+    showShortcutToast(t('loop_cancelled_continue'));
     return;
   }
   const reciter = RECITERS[selectedReciter] || RECITERS.husary;
@@ -13719,7 +13702,7 @@ function startSurahLoopFromGesture(){
     if(startRepeatForRange(1, currentVerseList.length)){
       repeatState.loopForever = true;
       syncHeaderListenBtn();
-      showShortcutToast(offT(`↻ تكرار ${surah.name} بلا نهاية — كل آية ${perAyah} مرات`, `↻ Looping ${surah.name} endlessly — each ayah ${perAyah}×`), 3500);
+      showShortcutToast(tf('loop_toast', {v1: surah.name, v2: perAyah}), 3500);
     }
     return;
   }
@@ -13731,7 +13714,7 @@ function startSurahLoopFromGesture(){
     listenState.loop = true;
   }
   syncHeaderListenBtn();
-  showShortcutToast(offT(`↻ تكرار ${surah.name} بلا نهاية (كل آية مرة واحدة)`, `↻ Looping ${surah.name} endlessly (each ayah once)`), 3500);
+  showShortcutToast(tf('loop_toast_once', {v1: surah.name}), 3500);
 }
 (function setupHeaderListenLongPress(){
   const LONG_MS = 550, MOVE_PX = 10, SEL = '#header-listen-btn';
@@ -13828,7 +13811,7 @@ document.addEventListener('keydown', function(e){
 // تشغيل التطبيق عند بدء تشغيل ويندوز بالكيبورد (Alt+Shift+W): ينسخ عنوان صفحة التطبيقات ويعرض الخطوات
 function startupByKeyboard(){
   const addr = getAppsAddress();
-  if(!addr){ showShortcutToast(offT('هذه الميزة تعمل في متصفح Chrome أو Edge أو Brave على الكمبيوتر فقط.', 'This feature works only in Chrome, Edge or Brave on a computer.'), 5000); return; }
+  if(!addr){ showShortcutToast(t('kbd_desktop_only'), 5000); return; }
   copyTextToClipboard(addr).then(ok => {
     showShortcutToast(ok ? t(addr.indexOf('edge') === 0 ? 'startup_steps_edge' : 'startup_steps_chrome') : t('startup_copy_failed'), 10000);
   });
@@ -14532,7 +14515,235 @@ const I18N_STRINGS = {
     intro_video: 'شاهد الفيديو التعريفي',
     volume_level: 'مستوى الصوت',
     hide_volume_bar: 'إخفاء شريط الصوت',
-    scroll_badge_aria: 'الموضع الحالي أثناء التصفح'
+    scroll_badge_aria: 'الموضع الحالي أثناء التصفح',
+    time_just_now: 'الآن',
+    time_minutes_ago: 'منذ {v1} د',
+    time_hours_ago: 'منذ {v1} ساعة',
+    time_days_ago: 'منذ {v1} يوم',
+    khatma_word: 'ختمة',
+    ayah_card_tap_hint: 'اضغط: تشغيل من هذه الآية حتى نهاية السورة والسور التالية — اضغط مطوّلًا: تكرار السورة كاملة',
+    ayah_card_play_from: 'تشغيل من الآية',
+    ayah_card_of_surah: 'من سورة',
+    ayah_card_to_end: 'حتى نهاية السورة',
+    ayah_sajda_verse: 'موضع سجدة التلاوة',
+    ayah_sajda: 'سجدة',
+    share_image_lang_tafsir: 'اللغة / التفسير على الصورة',
+    share_image_choose_tafsir: 'اختر التفسير الذي يظهر في الصورة:',
+    share_image_photo_failed: 'تعذّر تحميل الصورة، استُخدم تصميم المصحف',
+    off_tafsir_section_title: 'التحميل للاستخدام دون اتصال (التفسير والترجمات)',
+    off_tafsir_delete_btn: 'حذف التفسير المحمّل',
+    off_tafsir_pick_source: 'اختر مصدرًا واحدًا على الأقل من "مصدر التفسير/الترجمة" أعلاه.',
+    off_tafsir_sources_list: 'المصادر التي ستُحمَّل: ',
+    off_tafsir_done_full: '✓ محمّلة بالكامل وتعمل بدون إنترنت',
+    off_tafsir_done_count: 'محمّل {v1} من {v2} (سورة × مصدر)',
+    off_tafsir_legend: '✓ محمّلة     ◐ جزئيًا     ○ لم تُحمَّل بعد',
+    off_tafsir_downloaded_now: 'المحمّل حاليًا: ',
+    off_tafsir_none: 'لا يوجد تفسير محمّل بعد.',
+    off_storage_used: 'المساحة التي يستخدمها الموقع على جهازك: {v1} م.ب',
+    off_browser_no_storage: 'المتصفح لا يدعم التخزين للاستخدام دون اتصال.',
+    off_tafsir_pick_first: 'اختر مصدرًا واحدًا على الأقل أولًا.',
+    off_open_surah_first: 'افتح سورة أولًا أو اختر سورة من القائمة.',
+    off_no_connection: 'لا يوجد اتصال بالإنترنت الآن.',
+    off_tafsir_confirm_many: 'سيتم تنزيل نحو {v1} ملفًا صغيرًا. قد يستغرق وقتًا ويستهلك بيانات ومساحة. متابعة؟',
+    off_downloading_count: 'جارٍ التحميل… {v1} / {v2}',
+    off_tafsir_stopped: 'تم الإيقاف. ما تم تحميله حتى الآن محفوظ ويعمل دون اتصال.',
+    off_tafsir_finished_failed: 'اكتمل مع تعذّر {v1} ملف. تأكد من الاتصال واضغط "تحميل" لإكمال الناقص.',
+    off_tafsir_done_offline: '✓ اكتمل التحميل — التفسير متاح الآن بدون إنترنت.',
+    off_tafsir_delete_confirm: 'حذف كل التفسير والترجمات المحمّلة من جهازك؟ (يمكنك تحميلها مجددًا لاحقًا)',
+    off_deleted: 'تم الحذف.',
+    toast_update_available: 'يوجد تحديث جديد للتطبيق',
+    toast_update_now: 'تحديث الآن',
+    toast_ready_offline: '✓ التطبيق جاهز للعمل بدون إنترنت',
+    toast_ready_tafsir_hint: 'التفسير والترجمات: حمّلها من الإعدادات لتعمل بدون إنترنت أيضًا.',
+    share_dlg_title: 'مشاركة كصورة',
+    share_dlg_prev_ayah: '+ الآية السابقة',
+    share_dlg_next_ayah: '+ الآية التالية',
+    share_dlg_include_tafsir: 'تضمين التفسير/الترجمة المختار',
+    share_dlg_image_design: 'تصميم الصورة',
+    share_dlg_istiaadha: 'إضافة الاستعاذة في أعلى الصورة',
+    share_dlg_basmala: 'إضافة البسملة (تظهر عند بدء السورة)',
+    share_design_mushaf: 'صفحة مصحف',
+    share_design_light_paper: 'ورق فاتح',
+    share_design_night_geometric: 'هندسي ليلي',
+    share_design_photo: 'صورة',
+    share_design_plain: 'سادة',
+    share_dlg_photo_needs_internet: 'تحتاج الصورة إلى اتصال بالإنترنت أول مرة، ثم تُخزَّن للمرات القادمة.',
+    share_dlg_create_btn: 'إنشاء الصورة ومشاركتها',
+    share_photo_cat_islamic: 'إسلامي',
+    share_photo_cat_nature: 'طبيعة',
+    share_photo_cat_backgrounds: 'خلفيات',
+    share_range_too_long: 'النص طويل جدًا لصورة واحدة، قلّل عدد الآيات.',
+    share_range_short_ayah_hint: 'هذه آية قصيرة، وقد يكتمل معناها بما قبلها أو بعدها — أضِف ما تحتاجه من الأزرار أعلاه.',
+    share_range_max_ayahs: 'الحد الأقصى {v1} آيات في الصورة الواحدة.',
+    share_tpl_name_prompt: 'اسم القالب (مثلاً: واتساب)',
+    share_tpl_limit: 'وصلت للحد الأقصى من القوالب، احذف قالبًا أولًا.',
+    share_tpl_delete_confirm: 'حذف القالب «{v1}»؟',
+    share_tpl_title: 'القوالب',
+    share_tpl_save: 'حفظ الإعدادات كقالب',
+    tafsir_context_title: 'سياق الآية',
+    tafsir_context_fewer: 'تقليل الآيات المجاورة',
+    tafsir_context_more: 'زيادة الآيات المجاورة',
+    off_mushaf_title: 'تحميل المصحف للاستخدام دون اتصال',
+    off_mushaf_desc: 'يحمّل كل صفحات المصحف (604 صفحة بتقسيم مصحف المدينة) والخطوط لتقرأ بدون إنترنت. حجم التحميل نحو 3 م.ب، ويشغل نحو 14 م.ب على جهازك.',
+    off_mushaf_remove: 'حذف المصحف المحمّل',
+    off_mushaf_full: '✓ المصحف كامل ({v1} صفحة) متاح للقراءة بدون إنترنت.',
+    off_mushaf_partial: 'محمّل {v1} من {v2} صفحة — اضغط تحميل لإكمال الباقي.',
+    off_mushaf_not_yet: 'لم يُحمَّل بعد.',
+    off_offline_connect: 'لا يوجد اتصال بالإنترنت. اتصل ثم حاول مرة أخرى.',
+    off_starting_download: 'جارٍ بدء التحميل...',
+    off_mushaf_start_failed: 'تعذّر بدء التحميل. أعد تحميل الصفحة ثم حاول مرة أخرى.',
+    off_mushaf_remove_confirm: 'حذف المصحف المحمّل من جهازك؟ ستحتاج إنترنت لقراءة الصفحات التي لم تفتحها.',
+    off_mushaf_downloading: 'جارٍ التحميل: {v1} من {v2}',
+    off_mushaf_done: '✓ تم تحميل المصحف للاستخدام دون اتصال',
+    off_mushaf_finished_missing: 'اكتمل التحميل مع {v1} ملف ناقص. تأكد من الاتصال واضغط تحميل مرة أخرى.',
+    memo_settings_tab: 'الحفظ والمراجعة',
+    memo_defaults_title: 'خيارات تكرار الحفظ (الافتراضية)',
+    memo_progressive_label: 'تكرار تدريجي (بناء الحفظ): آية، ثم آية+آية، وهكذا',
+    memo_recite_pause_label: 'وقفة للترديد: يسكت القارئ بعد كل آية لتردّدها أنت',
+    memo_hide_text_label: 'إخفاء النص تدريجيًا مع زيادة التكرار',
+    memo_same_values_note: 'نفس القيم في نافذة التكرار (اضغط مطوّلًا على رقم الآية): أي تغيير هنا يظهر هناك والعكس.',
+    memo_list_title: 'المحفوظ والمراجعة',
+    memo_list_empty: 'لا توجد مقاطع محفوظة بعد. عند انتهاء التكرار من النافذة سيُسأل: هل تريد تعليمه كمحفوظ؟',
+    memo_review_1day: 'بعد يوم',
+    memo_review_1week: 'بعد أسبوع',
+    memo_status_done: 'تمت',
+    memo_status_due: 'مستحقة الآن',
+    memo_on_date: 'يوم ',
+    memo_memorized_prefix: 'حُفظ ',
+    memo_btn_open: 'افتح',
+    memo_btn_done_review: 'تمت المراجعة',
+    memo_btn_link: 'رابط',
+    memo_btn_remove: 'حذف',
+    memo_link_copied: '🔗 تم نسخ الرابط',
+    sync_estimated_note: 'ℹ️ تمييز الآيات مع هذا القارئ تقديري وقد يتقدّم أو يتأخّر قليلًا',
+    sync_current_reciter: 'للقارئ الحالي: ',
+    sync_not_applicable: 'لا ينطبق على هذا القارئ (التمييز تلقائي أو غير متاح)',
+    sync_calib_not_applicable: 'المعايرة لا تنطبق على هذا القارئ',
+    sync_calib_start_hint: 'شغّل التلاوة أولًا (P أو زر التشغيل أو التكرار)، وبعد نحو 30 ثانية اضغط Y ثم اضغط على الآية التي تسمعها',
+    sync_calib_tap_now: '👆 اضغط الآن على الآية التي تسمعها فعلًا',
+    sync_calib_timeout: 'انتهت مهلة المعايرة',
+    sync_calib_playback_stopped: 'توقّفت التلاوة، أعد المحاولة أثناء التشغيل',
+    sync_calib_too_early: 'موضع التلاوة قريب جدًا من بداية الملف فلا تكفي الدقة؛ انتظر نحو 30 ثانية أو جرّب مع آية أبعد في السورة',
+    sync_calib_no_timing: 'تعذّر قراءة توقيت هذه الآية',
+    sync_calib_done: '✅ تمت المعايرة: ',
+    sync_calib_at_limit: ' (وصلت للحد الأقصى المسموح؛ قد لا يكفي لهذا القارئ)',
+    sync_calib_cancelled: 'أُلغيت المعايرة',
+    vol_unmute: 'إلغاء كتم الصوت',
+    vol_mute: 'كتم الصوت',
+    vol_device_blocked: 'جهازك لا يسمح للتطبيق بتغيير مستوى الصوت — استخدم أزرار الصوت في الجهاز.',
+    vol_toast_level: '🔊 مستوى الصوت {v1}%',
+    sleep_stop_at_surah_end: '😴 سيتوقف الاستماع عند نهاية السورة الحالية',
+    sleep_stop_in_min: '😴 سيتوقف التشغيل بعد {v1} دقيقة',
+    sleep_cancelled: 'أُلغي مؤقت النوم',
+    sleep_stopped: '😴 توقّف التشغيل بحسب مؤقت النوم — تصبح على خير',
+    sleep_off: 'بدون',
+    sleep_15: 'بعد 15 دقيقة',
+    sleep_30: 'بعد 30 دقيقة',
+    sleep_45: 'بعد 45 دقيقة',
+    sleep_60: 'بعد 60 دقيقة',
+    sleep_90: 'بعد 90 دقيقة',
+    sleep_surah_end_option: 'عند نهاية السورة الحالية',
+    sleep_title: 'مؤقت النوم',
+    sleep_desc: 'يوقف التلاوة تلقائيًا مع خفض تدريجي للصوت في آخر 20 ثانية. تغيير مدة المؤقت أو إلغاؤه يعيد الصوت لمستواه.',
+    sleep_surah_end_short: 'نهاية السورة',
+    audio_load_failed: 'تعذر تحميل التلاوة، تأكد من الاتصال بالإنترنت',
+    repeat_progressive_step: '🧱 تكرار تدريجي — الخطوة {v1} من {v2} (آية {v3})',
+    repeat_recite_now: '🎙 ردّد الآية الآن من حفظك…',
+    memo_label_surah: 'سورة ',
+    memo_label_ayahs: 'آيات ',
+    memo_prompt_title: 'انتهى التكرار',
+    memo_prompt_body: 'هل تريد تعليمه كمحفوظ؟ سنقترح عليك مراجعته بعد يوم وبعد أسبوع.',
+    memo_prompt_yes: 'تم حفظه',
+    memo_prompt_later: 'لاحقًا',
+    memo_saved_reviews: 'تم التسجيل ✅ مراجعة أولى {v1}، وثانية {v2}',
+    memo_btn_review: 'مراجعة محفوظ',
+    repeat_whole_surah_toast: '↻ تكرار السورة كاملة — كل آية {v1} مرات',
+    repeat_ayah_toast: '↻ تكرار الآية {v1} — {v2} مرات',
+    repeat_dlg_title: 'تكرار للحفظ',
+    repeat_dlg_from: 'من آية (الترتيب)',
+    repeat_dlg_to: 'إلى آية (الترتيب)',
+    repeat_dlg_per_ayah: 'تكرار كل آية',
+    repeat_dlg_passage: 'تكرار الفقرة كاملة',
+    repeat_dlg_speed: 'سرعة التشغيل',
+    repeat_dlg_copy_link: 'نسخ رابط هذا المقطع',
+    repeat_dlg_start: 'ابدأ التكرار',
+    repeat_label_ayah: 'آية ',
+    repeat_progressive_summary: 'تدريجي: {v1} خطوة، إجمالي {v2} تشغيلة',
+    repeat_summary: '{v1} آية × {v2} مرات، والفقرة {v3} مرة ← إجمالي {v4} تشغيلة',
+    repeat_plan_too_large: 'الخطة كبيرة جدًا — قلّل النطاق أو عدد التكرار',
+    repeat_progressive_toast: '🧱 تكرار تدريجي من {v1} إلى {v2}',
+    repeat_start_toast: '↻ تكرار من {v1} إلى {v2} — كل آية {v3} مرات، والفقرة {v4} مرة',
+    share_link_one_surah_only: 'المشاركة بالرابط لمقطع داخل سورة واحدة فقط',
+    share_copy_failed: 'تعذر النسخ: {v1}',
+    jump_go_to: 'الانتقال إلى',
+    jump_btn_open: 'فتح',
+    search_show_approx: 'إظهار {v1} نتيجة تقريبية أيضًا',
+    search_back_btn: 'نتائج البحث',
+    search_history_title: 'عمليات البحث السابقة',
+    search_ayah_results_title: 'نتائج البحث في الآيات',
+    stats_week_days_short: '{v1} من {v2}',
+    stats_ayah_prefix: 'الآية ',
+    off_audio_for_reciter: 'لهذا القارئ: ',
+    off_audio_complete: ' كاملة',
+    off_audio_partial: ' جزئيًا',
+    off_audio_none: 'لا توجد تلاوة محمّلة بعد.',
+    off_audio_selected_reciter: 'القارئ المختار: ',
+    off_audio_download_unsupported: 'التحميل غير مدعوم في هذا المتصفح.',
+    off_audio_open_surah: 'افتح سورة أو اختر سورة من القائمة.',
+    off_audio_done: '✓ التلاوة محمّلة وتعمل بدون إنترنت.',
+    off_audio_partial_count: 'محمّل جزئيًا: {v1} من {v2} ملف.',
+    off_audio_not_downloaded: 'غير محمّلة بعد.',
+    off_audio_files_count: 'عدد الملفات الصوتية المحمّلة: ',
+    off_storage_used_label: 'مساحة التخزين المستخدمة لهذا الموقع: ',
+    off_audio_confirm_one: 'سيتم تحميل ملف صوتي واحد للسورة كاملة، وقد يكون كبيرًا (عشرات الميجابايت). هل تريد المتابعة؟',
+    off_audio_confirm_many: 'سيتم تحميل {v1} ملفًا صوتيًا، وقد يصل الحجم إلى عشرات الميجابايت. هل تريد المتابعة؟',
+    off_audio_downloading: 'جاري تحميل الملف… قد يستغرق وقتًا.',
+    off_audio_download_failed: 'تعذر التحميل. تأكد من الاتصال بالإنترنت، وقد لا يسمح خادم هذا القارئ بحفظ التلاوة على الجهاز.',
+    off_audio_finished_partial: 'تم تحميل {v1} ملف وتعذر {v2}. اضغط تحميل لإعادة المحاولة للباقي.',
+    off_audio_delete_confirm: 'حذف التلاوة المحمّلة لهذه السورة (للقارئ المختار)؟',
+    off_audio_delete_all_confirm: 'حذف كل التلاوات المحمّلة من هذا الجهاز؟',
+    audio_state_loading: 'جاري تحميل التلاوة',
+    audio_state_playing: 'بدأت التلاوة',
+    audio_state_stopped: 'توقفت التلاوة',
+    loop_cancelled: 'أُلغي تكرار السورة',
+    loop_cancelled_continue: 'أُلغي تكرار السورة، سيستمر الاستماع حسب إعدادك',
+    loop_toast: '↻ تكرار {v1} بلا نهاية — كل آية {v2} مرات',
+    loop_toast_once: '↻ تكرار {v1} بلا نهاية (كل آية مرة واحدة)',
+    kbd_desktop_only: 'هذه الميزة تعمل في متصفح Chrome أو Edge أو Brave على الكمبيوتر فقط.',
+    kbd_step_while_repeating: 'الانتقال بين الآيات غير متاح أثناء التكرار',
+    kbd_next_ayah: '⏭ الآية التالية',
+    kbd_prev_ayah: '⏮ الآية السابقة',
+    kbd_last_ayah: 'هذه آخر آية في السورة',
+    kbd_first_ayah: 'هذه أول آية في السورة',
+    kbd_step_unavailable: 'الانتقال بين الآيات غير متاح الآن مع هذا القارئ',
+    kbd_play_first: 'شغّل آية أولًا ثم استخدم [ و ]',
+    kbd_select_ayah_first: 'اختر آية أو شغّلها أولًا',
+    kbd_first_ayah_btn: '⇱ أول آية',
+    kbd_last_ayah_btn: '⇲ آخر آية',
+    kbd_paused: '⏸ أُوقف الاستماع مؤقتًا — اضغط P للمتابعة',
+    kbd_resumed: '▶ تمت متابعة الاستماع',
+    kbd_listening_surah: '▶ بدأ الاستماع لسورة {v1}',
+    kbd_repeat_stopped: '⏹ توقّف التكرار',
+    kbd_repeating_ayah: '↻ تكرار الآية {v1} ({v2} مرات لكل آية)',
+    kbd_muted: '🔇 تم كتم الصوت',
+    repeat_plan_too_large_hint: ' — كبير جدًا، قلّل النطاق أو التكرار',
+    ui_translation_of_meanings: 'ترجمة المعاني',
+    ui_tafsir: 'التفسير',
+    ui_ayahs: 'الآيات',
+    ui_tafsir_and_words: 'التفسير ومعاني الكلمات',
+    ui_select_all: 'تحديد الكل',
+    ui_clear: 'مسح الكل',
+    ui_choose_sources: 'اختر مصدرًا',
+    ui_copy: 'نسخ',
+    ui_tafsir_font_size: 'حجم خط التفسير',
+    ui_search_in_tafsir: 'بحث في التفسير',
+    ui_font_smaller: 'تصغير الخط',
+    ui_font_larger: 'تكبير الخط',
+    ui_prev_result: 'النتيجة السابقة',
+    ui_next_result: 'النتيجة التالية',
+    ui_search_in_tafsir_ph: 'ابحث في التفسير…',
+    ui_currently_open_surah: 'السورة المفتوحة حاليًا',
+    ui_whole_quran_large: 'القرآن كله (حجم كبير)',
   },
   en: {
     app_title: 'The Holy Quran',
@@ -15043,7 +15254,235 @@ const I18N_STRINGS = {
     intro_video: 'Watch the intro video',
     volume_level: 'Volume',
     hide_volume_bar: 'Hide volume bar',
-    scroll_badge_aria: 'Current position while browsing'
+    scroll_badge_aria: 'Current position while browsing',
+    time_just_now: 'just now',
+    time_minutes_ago: '{v1}m ago',
+    time_hours_ago: '{v1}h ago',
+    time_days_ago: '{v1}d ago',
+    khatma_word: 'Khatma',
+    ayah_card_tap_hint: 'Tap: play from this ayah onward — Long-press: repeat the whole surah',
+    ayah_card_play_from: 'Play from ayah',
+    ayah_card_of_surah: 'of surah',
+    ayah_card_to_end: 'to the end of the surah',
+    ayah_sajda_verse: 'Sajdah (prostration of recitation) verse',
+    ayah_sajda: 'Sajdah',
+    share_image_lang_tafsir: 'Language / tafsir on the image',
+    share_image_choose_tafsir: 'Choose which tafsir appears in the image:',
+    share_image_photo_failed: 'Could not load the photo — used the mushaf design',
+    off_tafsir_section_title: 'Offline download (tafsir & translations)',
+    off_tafsir_delete_btn: 'Delete downloaded tafsir',
+    off_tafsir_pick_source: 'Pick at least one source above.',
+    off_tafsir_sources_list: 'Sources to download: ',
+    off_tafsir_done_full: '✓ Fully downloaded — works offline',
+    off_tafsir_done_count: 'Downloaded {v1} of {v2} (surah × source)',
+    off_tafsir_legend: '✓ Downloaded     ◐ Partial     ○ Not yet',
+    off_tafsir_downloaded_now: 'Downloaded now: ',
+    off_tafsir_none: 'No tafsir downloaded yet.',
+    off_storage_used: 'Storage used by this site: {v1} MB',
+    off_browser_no_storage: 'This browser does not support offline storage.',
+    off_tafsir_pick_first: 'Pick at least one source first.',
+    off_open_surah_first: 'Open a surah first or choose one from the list.',
+    off_no_connection: 'You are offline right now.',
+    off_tafsir_confirm_many: 'About {v1} small files will be downloaded. It may take a while and use data and storage. Continue?',
+    off_downloading_count: 'Downloading… {v1} / {v2}',
+    off_tafsir_stopped: 'Stopped. What was downloaded so far is saved and works offline.',
+    off_tafsir_finished_failed: 'Finished, but {v1} files failed. Check your connection and press Download to retry.',
+    off_tafsir_done_offline: '✓ Done — tafsir is now available offline.',
+    off_tafsir_delete_confirm: 'Delete all downloaded tafsir and translations from this device? (You can download them again later.)',
+    off_deleted: 'Deleted.',
+    toast_update_available: 'A new version is available',
+    toast_update_now: 'Update now',
+    toast_ready_offline: '✓ The app is ready to work offline',
+    toast_ready_tafsir_hint: 'Tafsir & translations: download them from Settings to use them offline too.',
+    share_dlg_title: 'Share as image',
+    share_dlg_prev_ayah: '+ Previous ayah',
+    share_dlg_next_ayah: '+ Next ayah',
+    share_dlg_include_tafsir: 'Include the selected tafsir/translation',
+    share_dlg_image_design: 'Image design',
+    share_dlg_istiaadha: 'Add the isti\'adha at the top of the image',
+    share_dlg_basmala: 'Add the basmala (shown at the start of a surah)',
+    share_design_mushaf: 'Mushaf page',
+    share_design_light_paper: 'Light paper',
+    share_design_night_geometric: 'Night geometric',
+    share_design_photo: 'Photo',
+    share_design_plain: 'Plain',
+    share_dlg_photo_needs_internet: 'The photo needs an internet connection the first time, then it is cached.',
+    share_dlg_create_btn: 'Create & share image',
+    share_photo_cat_islamic: 'Islamic',
+    share_photo_cat_nature: 'Nature',
+    share_photo_cat_backgrounds: 'Backgrounds',
+    share_range_too_long: 'The text is too long for one image — select fewer ayahs.',
+    share_range_short_ayah_hint: 'This is a short ayah; its meaning may continue from the previous or next one — add them with the buttons above.',
+    share_range_max_ayahs: 'Up to {v1} ayahs per image.',
+    share_tpl_name_prompt: 'Template name (e.g. WhatsApp)',
+    share_tpl_limit: 'Template limit reached. Delete one first.',
+    share_tpl_delete_confirm: 'Delete template "{v1}"?',
+    share_tpl_title: 'Templates',
+    share_tpl_save: 'Save as template',
+    tafsir_context_title: 'Ayah context',
+    tafsir_context_fewer: 'Show fewer neighbouring ayahs',
+    tafsir_context_more: 'Show more neighbouring ayahs',
+    off_mushaf_title: 'Download the Mushaf for offline reading',
+    off_mushaf_desc: 'Downloads all 604 Madinah-layout pages and the fonts so you can read without internet. About 3 MB to download, ~14 MB of storage.',
+    off_mushaf_remove: 'Remove downloaded Mushaf',
+    off_mushaf_full: '✓ The full Mushaf ({v1} pages) is available offline.',
+    off_mushaf_partial: '{v1} of {v2} pages downloaded — tap Download to finish the rest.',
+    off_mushaf_not_yet: 'Not downloaded yet.',
+    off_offline_connect: 'You are offline. Connect and try again.',
+    off_starting_download: 'Starting the download...',
+    off_mushaf_start_failed: 'Could not start the download. Reload the page and try again.',
+    off_mushaf_remove_confirm: 'Remove the downloaded Mushaf? You will need internet for pages you have not opened.',
+    off_mushaf_downloading: 'Downloading: {v1} of {v2}',
+    off_mushaf_done: '✓ Mushaf downloaded for offline reading',
+    off_mushaf_finished_missing: 'Finished with {v1} missing file(s). Check your connection and tap Download again.',
+    memo_settings_tab: 'Memorizing',
+    memo_defaults_title: 'Memorization repeat defaults',
+    memo_progressive_label: 'Progressive build: ayah 1, then 1+2, then 1+2+3…',
+    memo_recite_pause_label: 'Recite pause: silence after each ayah so you repeat it',
+    memo_hide_text_label: 'Gradually hide the text as repeats increase',
+    memo_same_values_note: 'Same values as the repeat dialog (long-press an ayah number): changes here show up there and the other way around.',
+    memo_list_title: 'Memorized and reviews',
+    memo_list_empty: 'Nothing memorized yet. After a repeat from the dialog finishes, you will be asked to mark it.',
+    memo_review_1day: '1 day',
+    memo_review_1week: '1 week',
+    memo_status_done: 'done',
+    memo_status_due: 'due now',
+    memo_on_date: 'on ',
+    memo_memorized_prefix: 'Memorized ',
+    memo_btn_open: 'Open',
+    memo_btn_done_review: 'Done reviewing',
+    memo_btn_link: 'Link',
+    memo_btn_remove: 'Remove',
+    memo_link_copied: '🔗 Link copied',
+    sync_estimated_note: 'ℹ️ Ayah syncing for this reciter is estimated and may drift slightly',
+    sync_current_reciter: 'Current reciter: ',
+    sync_not_applicable: 'Not applicable to this reciter (sync is automatic or unavailable)',
+    sync_calib_not_applicable: 'Calibration does not apply to this reciter',
+    sync_calib_start_hint: 'Start playback first (P, a play button, or repeat); after about 30 seconds press Y, then tap the ayah you are hearing',
+    sync_calib_tap_now: 'Tap the ayah you are actually hearing right now',
+    sync_calib_timeout: 'Calibration timed out',
+    sync_calib_playback_stopped: 'Playback stopped; try again while playing',
+    sync_calib_too_early: 'The playback position is too close to the start of the file for accuracy; wait about 30 seconds or try with a later ayah',
+    sync_calib_no_timing: 'Could not read this ayah’s timing',
+    sync_calib_done: '✅ Calibrated: ',
+    sync_calib_at_limit: ' (hit the allowed limit; may not be enough for this reciter)',
+    sync_calib_cancelled: 'Calibration cancelled',
+    vol_unmute: 'Unmute',
+    vol_mute: 'Mute',
+    vol_device_blocked: 'Your device does not let apps change the volume — use the device volume buttons.',
+    vol_toast_level: '🔊 Volume {v1}%',
+    sleep_stop_at_surah_end: '😴 Listening will stop at the end of the current surah',
+    sleep_stop_in_min: '😴 Playback will stop in {v1} minutes',
+    sleep_cancelled: 'Sleep timer cancelled',
+    sleep_stopped: '😴 Playback stopped by the sleep timer — good night',
+    sleep_off: 'Off',
+    sleep_15: 'In 15 minutes',
+    sleep_30: 'In 30 minutes',
+    sleep_45: 'In 45 minutes',
+    sleep_60: 'In 60 minutes',
+    sleep_90: 'In 90 minutes',
+    sleep_surah_end_option: 'At the end of the current surah',
+    sleep_title: 'Sleep timer',
+    sleep_desc: 'Stops recitation automatically, fading the volume out over the last 20 seconds.',
+    sleep_surah_end_short: 'Surah end',
+    audio_load_failed: 'Could not load the recitation — check your internet connection',
+    repeat_progressive_step: '🧱 Progressive repeat — step {v1} of {v2} (ayah {v3})',
+    repeat_recite_now: '🎙 Recite the ayah now from memory…',
+    memo_label_surah: 'Surah ',
+    memo_label_ayahs: 'ayahs ',
+    memo_prompt_title: 'Repetition finished',
+    memo_prompt_body: 'Mark it as memorized? We will suggest reviewing it after one day and after one week.',
+    memo_prompt_yes: 'Memorized',
+    memo_prompt_later: 'Not yet',
+    memo_saved_reviews: 'Saved ✅ First review {v1}, second {v2}',
+    memo_btn_review: 'Review memorized',
+    repeat_whole_surah_toast: '↻ Repeating the whole surah — each ayah {v1}×',
+    repeat_ayah_toast: '↻ Repeating ayah {v1} — {v2}×',
+    repeat_dlg_title: 'Repeat for memorizing',
+    repeat_dlg_from: 'From ayah (position)',
+    repeat_dlg_to: 'To ayah (position)',
+    repeat_dlg_per_ayah: 'Repeats per ayah',
+    repeat_dlg_passage: 'Repeats of the whole passage',
+    repeat_dlg_speed: 'Playback speed',
+    repeat_dlg_copy_link: 'Copy link to this passage',
+    repeat_dlg_start: 'Start',
+    repeat_label_ayah: 'ayah ',
+    repeat_progressive_summary: 'Progressive: {v1} steps, {v2} plays in total',
+    repeat_summary: '{v1} ayah(s) × {v2}, passage {v3}× → {v4} plays in total',
+    repeat_plan_too_large: 'Plan too large — reduce range or repeats',
+    repeat_progressive_toast: '🧱 Progressive repeat {v1}–{v2}',
+    repeat_start_toast: '↻ Repeating {v1}–{v2} — each ayah {v3}×, passage {v4}×',
+    share_link_one_surah_only: 'Link sharing works for a passage inside one surah only',
+    share_copy_failed: 'Copy failed: {v1}',
+    jump_go_to: 'Go to',
+    jump_btn_open: 'Open',
+    search_show_approx: 'Also show {v1} approximate matches',
+    search_back_btn: 'Search results',
+    search_history_title: 'Recent searches',
+    search_ayah_results_title: 'Ayah search results',
+    stats_week_days_short: '{v1} of {v2}',
+    stats_ayah_prefix: 'ayah ',
+    off_audio_for_reciter: 'For this reciter: ',
+    off_audio_complete: ' complete',
+    off_audio_partial: ' partial',
+    off_audio_none: 'No audio downloaded yet.',
+    off_audio_selected_reciter: 'Selected reciter: ',
+    off_audio_download_unsupported: 'Downloading is not supported in this browser.',
+    off_audio_open_surah: 'Open a surah or choose one from the list.',
+    off_audio_done: '✓ Downloaded — plays without internet.',
+    off_audio_partial_count: 'Partially downloaded: {v1} of {v2} files.',
+    off_audio_not_downloaded: 'Not downloaded yet.',
+    off_audio_files_count: 'Downloaded audio files: ',
+    off_storage_used_label: 'Storage used by this site: ',
+    off_audio_confirm_one: 'One audio file for the whole surah will be downloaded and it can be large (tens of MB). Continue?',
+    off_audio_confirm_many: '{v1} audio files will be downloaded, possibly tens of MB in total. Continue?',
+    off_audio_downloading: 'Downloading… this may take a while.',
+    off_audio_download_failed: 'Download failed. Check your connection — this reciter\'s server may not allow saving audio on the device.',
+    off_audio_finished_partial: '{v1} files downloaded, {v2} failed. Press download to retry the rest.',
+    off_audio_delete_confirm: 'Delete the downloaded audio for this surah (selected reciter)?',
+    off_audio_delete_all_confirm: 'Delete all downloaded audio from this device?',
+    audio_state_loading: 'Loading recitation',
+    audio_state_playing: 'Recitation playing',
+    audio_state_stopped: 'Recitation stopped',
+    loop_cancelled: 'Surah loop cancelled',
+    loop_cancelled_continue: 'Surah loop cancelled — listening continues as set',
+    loop_toast: '↻ Looping {v1} endlessly — each ayah {v2}×',
+    loop_toast_once: '↻ Looping {v1} endlessly (each ayah once)',
+    kbd_desktop_only: 'This feature works only in Chrome, Edge or Brave on a computer.',
+    kbd_step_while_repeating: 'Ayah stepping is unavailable while repeating',
+    kbd_next_ayah: '⏭ Next ayah',
+    kbd_prev_ayah: '⏮ Previous ayah',
+    kbd_last_ayah: 'This is the last ayah of the surah',
+    kbd_first_ayah: 'This is the first ayah of the surah',
+    kbd_step_unavailable: 'Ayah stepping is not available right now with this reciter',
+    kbd_play_first: 'Play an ayah first, then use [ and ]',
+    kbd_select_ayah_first: 'Select or play an ayah first',
+    kbd_first_ayah_btn: '⇱ First ayah',
+    kbd_last_ayah_btn: '⇲ Last ayah',
+    kbd_paused: '⏸ Listening paused — press P to resume',
+    kbd_resumed: '▶ Listening resumed',
+    kbd_listening_surah: '▶ Listening to surah {v1}',
+    kbd_repeat_stopped: '⏹ Repeat stopped',
+    kbd_repeating_ayah: '↻ Repeating ayah {v1} ({v2}× each)',
+    kbd_muted: '🔇 Muted',
+    repeat_plan_too_large_hint: ' — too large, reduce range or repeats',
+    ui_translation_of_meanings: 'Translation of Meanings',
+    ui_tafsir: 'Tafsir',
+    ui_ayahs: 'Ayahs',
+    ui_tafsir_and_words: 'Tafsir & Word Meanings',
+    ui_select_all: 'Select all',
+    ui_clear: 'Clear',
+    ui_choose_sources: 'Choose sources',
+    ui_copy: 'Copy',
+    ui_tafsir_font_size: 'Tafsir font size',
+    ui_search_in_tafsir: 'Search in tafsir',
+    ui_font_smaller: 'Smaller font',
+    ui_font_larger: 'Larger font',
+    ui_prev_result: 'Previous result',
+    ui_next_result: 'Next result',
+    ui_search_in_tafsir_ph: 'Search in tafsir…',
+    ui_currently_open_surah: 'Currently open surah',
+    ui_whole_quran_large: 'The whole Quran (large download)',
   }
 };
 
@@ -15307,7 +15746,7 @@ const UI_LANGS = {
   dv:{n:'ދިވެހި',rtl:1,s:'div-officeofthepres'}, sw:{n:'Kiswahili',s:'swa-alimuhsinalbarw'}, ha:{n:'Hausa',s:'hau-abubakarmahmoud'},
   so:{n:'Soomaali',s:'som-mahmudmuhammada'}
 };
-const UI_LANG_VER = '2';
+const UI_LANG_VER = '3';
 function loadUiLang(code){
   try{
     const c = localStorage.getItem('ui-lang-' + code + '-v' + UI_LANG_VER);
@@ -15434,36 +15873,36 @@ function getReferenceAyah(){
   return fromLast;
 }
 function stepAyahShortcut(dir){
-  if(repeatState.active){ showShortcutToast(offT('الانتقال بين الآيات غير متاح أثناء التكرار', 'Ayah stepping is unavailable while repeating')); return; }
+  if(repeatState.active){ showShortcutToast(t('kbd_step_while_repeating')); return; }
   if(listenState.active && !listenState.sequenceMode){
     const res = stepTimedListenAyah(dir);
     if(res === 'stepped'){
-      showShortcutToast(dir > 0 ? offT('⏭ الآية التالية', '⏭ Next ayah') : offT('⏮ الآية السابقة', '⏮ Previous ayah'));
+      showShortcutToast(dir > 0 ? t('kbd_next_ayah') : t('kbd_prev_ayah'));
     } else if(res === 'edge'){
-      showShortcutToast(dir > 0 ? offT('هذه آخر آية في السورة', 'This is the last ayah of the surah') : offT('هذه أول آية في السورة', 'This is the first ayah of the surah'));
+      showShortcutToast(dir > 0 ? t('kbd_last_ayah') : t('kbd_first_ayah'));
     } else {
-      showShortcutToast(offT('الانتقال بين الآيات غير متاح الآن مع هذا القارئ', 'Ayah stepping is not available right now with this reciter'));
+      showShortcutToast(t('kbd_step_unavailable'));
     }
     return;
   }
   if(!listenState.active && !mediaSessionMeta.ayahId){
-    showShortcutToast(offT('شغّل آية أولًا ثم استخدم [ و ]', 'Play an ayah first, then use [ and ]'));
+    showShortcutToast(t('kbd_play_first'));
     return;
   }
   mediaSessionStep(dir);
-  showShortcutToast(dir > 0 ? offT('⏭ الآية التالية', '⏭ Next ayah') : offT('⏮ الآية السابقة', '⏮ Previous ayah'));
+  showShortcutToast(dir > 0 ? t('kbd_next_ayah') : t('kbd_prev_ayah'));
 }
 
 function shareCurrentAyahShortcut(){
   const ref = getReferenceAyah();
   const surah = ref && QURAN.find(x => x.id === ref.surahId);
-  if(!ref || !surah){ showShortcutToast(offT('اختر آية أو شغّلها أولًا', 'Select or play an ayah first')); return; }
+  if(!ref || !surah){ showShortcutToast(t('kbd_select_ayah_first')); return; }
   shareAyahAsImage(ref.surahId, ref.ayahId, surah.name);
 }
 function noteCurrentAyahShortcut(){
   const ref = getReferenceAyah();
   const surah = ref && QURAN.find(x => x.id === ref.surahId);
-  if(!ref || !surah){ showShortcutToast(offT('اختر آية أو شغّلها أولًا', 'Select or play an ayah first')); return; }
+  if(!ref || !surah){ showShortcutToast(t('kbd_select_ayah_first')); return; }
   openNoteModal(ref.surahId, ref.ayahId, surah.name);
 }
 function scrollToEdgeAyah(which){
@@ -15473,7 +15912,7 @@ function scrollToEdgeAyah(which){
   el.scrollIntoView({ behavior: 'smooth', block: which === 'first' ? 'start' : 'end' });
   el.classList.add('flash-highlight');
   setTimeout(() => el.classList.remove('flash-highlight'), 1500);
-  showShortcutToast(which === 'first' ? offT('⇱ أول آية', '⇱ First ayah') : offT('⇲ آخر آية', '⇲ Last ayah'));
+  showShortcutToast(which === 'first' ? t('kbd_first_ayah_btn') : t('kbd_last_ayah_btn'));
 }
 
 function openTafsirShortcut(){
@@ -15481,14 +15920,14 @@ function openTafsirShortcut(){
   if(ov && ov.classList.contains('open')){ closeTafsirModal(); return; }
   const ref = getReferenceAyah();
   const surah = ref && QURAN_DATA.find(x => x.id === ref.surahId);
-  if(!ref || !surah){ showShortcutToast(offT('اختر آية أو شغّلها أولًا', 'Select or play an ayah first')); return; }
+  if(!ref || !surah){ showShortcutToast(t('kbd_select_ayah_first')); return; }
   showTafsir(ref.surahId, ref.ayahId, surah.name);
 }
 
 function toggleListenShortcut(){
   if(listenState.active && !listenState.paused){
     pauseFullSurahListen();
-    showShortcutToast(offT('⏸ أُوقف الاستماع مؤقتًا — اضغط P للمتابعة', '⏸ Listening paused — press P to resume'));
+    showShortcutToast(t('kbd_paused'));
     return;
   }
   const resuming = listenState.active && listenState.paused;
@@ -15496,13 +15935,13 @@ function toggleListenShortcut(){
   const surah = QURAN.find(x => x.id === currentSurahId);
   const name = surah ? surah.name : '';
   showShortcutToast(resuming
-    ? offT('▶ تمت متابعة الاستماع', '▶ Listening resumed')
-    : offT(`▶ بدأ الاستماع لسورة ${name}`, `▶ Listening to surah ${name}`));
+    ? t('kbd_resumed')
+    : tf('kbd_listening_surah', {v1: name}));
 }
 function toggleRepeatShortcut(){
   if(repeatState.active){
     stopAyahRepeat();
-    showShortcutToast(offT('⏹ توقّف التكرار', '⏹ Repeat stopped'));
+    showShortcutToast(t('kbd_repeat_stopped'));
     return;
   }
   const reciter = RECITERS[selectedReciter] || RECITERS.husary;
@@ -15527,7 +15966,7 @@ function toggleRepeatShortcut(){
   startAyahRepeat();
   if(repeatState.active){
     const range = repeatState.fromIndex === repeatState.toIndex ? `${repeatState.fromIndex}` : `${repeatState.fromIndex}–${repeatState.toIndex}`;
-    showShortcutToast(offT(`↻ تكرار الآية ${range} (${repeatState.timesEach} مرات لكل آية)`, `↻ Repeating ayah ${range} (${repeatState.timesEach}× each)`));
+    showShortcutToast(tf('kbd_repeating_ayah', {v1: range, v2: repeatState.timesEach}));
   } else {
     showShortcutToast(t('no_ayat_to_repeat'));
   }
@@ -15671,7 +16110,7 @@ function attachDisplayModeShortcuts(){
       e.preventDefault();
       toggleAudioMute();
       showVolumePill();
-      showShortcutToast((audioMuted || audioVolume === 0) ? offT('🔇 تم كتم الصوت', '🔇 Muted') : offT(`🔊 مستوى الصوت ${Math.round(audioVolume * 100)}%`, `🔊 Volume ${Math.round(audioVolume * 100)}%`));
+      showShortcutToast((audioMuted || audioVolume === 0) ? t('kbd_muted') : tf('vol_toast_level', {v1: Math.round(audioVolume * 100)}));
       return;
     }
     if(!blockingOverlay && e.shiftKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')){
