@@ -16757,7 +16757,9 @@ setTimeout(function(){document.querySelectorAll('[data-qrname]').forEach(functio
             de:{desk:'https://youtu.be/Vk8KczzVgfg',short:'https://youtube.com/shorts/k0eOrWtoD14'},
             fr:{desk:'https://youtu.be/v4xDvx4H3TE',short:'https://youtube.com/shorts/ibXM9Mm6IUI'},
             /* es: Spanish Short + desktop film */
-            es:{desk:'https://youtu.be/ztZWXtbvRkM',short:'https://youtube.com/shorts/bZawzIY4yK4'}
+            es:{desk:'https://youtu.be/ztZWXtbvRkM',short:'https://youtube.com/shorts/bZawzIY4yK4'},
+            /* zh: Chinese Short (no desktop film yet) */
+            zh:{short:'https://youtube.com/shorts/AE2EY7KHhfs'}
           };
           var EQ_APP_VIDEO_DEFAULT={desk:'https://youtu.be/btrQq1XkHSo',short:'https://youtube.com/shorts/wnNuARNPveM'};
           function eqLang(){try{var d=document.documentElement;var l=d.getAttribute('data-ui-lang')||d.getAttribute('lang')||'';if(!l)l=(navigator.language||'en');return String(l).toLowerCase().split('-')[0];}catch(e){return 'en';}}
@@ -17115,13 +17117,15 @@ function openIntroVideo(){
   var isPt=/(^|\|)pt(-[A-Za-z]+)?(\||$)/.test(_uiL);
   var isJa=/(^|\|)ja(\||$)/.test(_uiL);
   var isRu=/(^|\|)ru(\||$)/.test(_uiL);
+  var isZh=/(^|\|)zh(\||$)/.test(_uiL);
   var vid;
   if(isEs){ var _esA=isMob?['u8V_vXSNfT0','bZawzIY4yK4']:['nqrfOWhzd8s','ztZWXtbvRkM']; var _esK='__eqEsRot_'+(isMob?'s':'f'); var _esI=(window[_esK]||0)%_esA.length; window[_esK]=_esI+1; vid=_esA[_esI]; }
   else if(isPt){ vid='pdOPZgBTEaE'; }
   else if(isJa){ vid='xG64J2BttcQ'; }
   else if(isRu){ vid='gtF_abi9g58'; }
+  else if(isZh){ vid='AE2EY7KHhfs'; }
   else { vid=isEn?(isMob?'cnL2cpafyDQ':'T4o9MXTSPaE'):(isMob?'vtuIPdV--hM':'3NcSpzdrwsI'); }
-  var vert=(vid==='cnL2cpafyDQ'||vid==='vtuIPdV--hM'||vid==='u8V_vXSNfT0'||vid==='bZawzIY4yK4'||vid==='xG64J2BttcQ'||vid==='gtF_abi9g58'||vid==='pdOPZgBTEaE');
+  var vert=(vid==='cnL2cpafyDQ'||vid==='vtuIPdV--hM'||vid==='u8V_vXSNfT0'||vid==='bZawzIY4yK4'||vid==='xG64J2BttcQ'||vid==='gtF_abi9g58'||vid==='pdOPZgBTEaE'||vid==='AE2EY7KHhfs');
   var box=h.parentNode;
   if(vert){ box.style.aspectRatio='9/16'; box.style.width='min(100%, calc(80vh * 9 / 16))'; box.style.margin='0 auto'; }
   else { box.style.aspectRatio='16/9'; box.style.width='100%'; box.style.margin=''; }
