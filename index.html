@@ -16655,6 +16655,7 @@ if('serviceWorker' in navigator){
             <span data-i18n="apk_install_btn">⬇️ تحميل ملف APK</span>
           </button>
           <div class="settings-modal-note" data-i18n="apk_install_note">النسخة الأصلية الكاملة: ملف APK يُحمَّل ويُثبَّت مباشرة على هاتفك، بنفس مزايا الموقع.</div>
+          <button type="button" class="offline-dl-btn" id="install-video-btn" style="display:none;margin-top:8px;" onclick="openInstallVideo()"><span id="install-video-btn-text">▶️ Watch the install video</span></button>
         </div>
         <div data-tab="apps" class="control-group settings-card" id="install-group" style="display:none;grid-column:1 / -1;">
           <span class="label" data-i18n="pwa_install_label">تثبيت التطبيق من المتصفح (نسخة الويب)</span>
@@ -17155,6 +17156,21 @@ function closeIntroVideo(){
 }
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'){var m=document.getElementById('introVideoModal'); if(m&&m.style.display!=='none') closeIntroVideo(); }});
 </script>
+<script>
+/* ---- Install how-to video (per UI language) ---- */
+var INSTALL_VIDEOS={en:"ohlYRah6GTs",ar:"QZKP2pmPrnM"};
+var INSTALL_VIDEO_LABELS={ar:"▶️ شاهد فيديو التثبيت",en:"▶️ Watch the install video"};
+function _installVideoLang(){var l='';try{var d=document.documentElement;l=d.getAttribute('data-ui-lang')||d.getAttribute('lang')||d.getAttribute('data-lang')||''}catch(e){}if(!l){try{l=navigator.language||'en'}catch(e){l='en'}}l=String(l).toLowerCase();if(l.indexOf('zh')===0&&/-(tw|hk|mo|hant)/.test(l))return 'zt';return l.split('-')[0]}
+function syncInstallVideoBtn(){var b=document.getElementById('install-video-btn');if(!b)return;var l=_installVideoLang();if(Object.prototype.hasOwnProperty.call(INSTALL_VIDEOS,l)){var t=document.getElementById('install-video-btn-text');if(t)t.textContent=INSTALL_VIDEO_LABELS[l]||INSTALL_VIDEO_LABELS.en;b.style.display=''}else{b.style.display='none'}}
+function openInstallVideo(){var _l=_installVideoLang();if(!Object.prototype.hasOwnProperty.call(INSTALL_VIDEOS,_l))return;var id=INSTALL_VIDEOS[_l];if(!id)return;var h=document.getElementById('introVideoHolder');var m=document.getElementById('introVideoModal');if(!h||!m)return;try{document.querySelectorAll('audio').forEach(function(a){try{a.pause()}catch(e){}})}catch(e){}var box=h.parentNode;box.style.aspectRatio='9/16';box.style.width='min(100%, calc(80vh * 9 / 16))';box.style.margin='0 auto';h.innerHTML='';var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+id+'?rel=0&autoplay=1';f.title='Install the site on your phone';f.loading='lazy';f.allow='accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;';h.appendChild(f);m.style.display='flex'}
+document.addEventListener('DOMContentLoaded',function(){try{syncInstallVideoBtn()}catch(e){}});
+try{syncInstallVideoBtn()}catch(e){}
+try{new MutationObserver(function(){try{syncInstallVideoBtn()}catch(e){}}).observe(document.documentElement,{attributes:true,attributeFilter:['lang','data-ui-lang','data-lang']})}catch(e){}
+/* keep the install-video button in step with the UI language and the settings panel */
+(function(){var names=['setSettingsTab','applyLanguage'];names.forEach(function(n){var f=window[n];if(typeof f!=='function')return;window[n]=function(){var r=f.apply(this,arguments);try{syncInstallVideoBtn()}catch(e){}return r}});setTimeout(function(){try{syncInstallVideoBtn()}catch(e){}},2500)})();
+</script>
+
+
 <style id="tip-css">
 #settings-overlay .tip-note{ display:none !important; }
 #settings-overlay .tip-note.tip-open{ display:block !important; }
