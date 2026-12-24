@@ -11,7 +11,7 @@
 const CACHE_PREFIX = 'quran-app-';
 
 // غيّر الرقم (v8, v9, ...) لما تحب تجبر الأجهزة تعيد تخزين الملفات الأساسية
-const CACHE_NAME = CACHE_PREFIX + 'cache-v9';
+const CACHE_NAME = CACHE_PREFIX + 'cache-v10';
 
 // كاش التفسير والترجمات المحمّلة للأوفلاين.
 // ⚠️ اسمه عمدًا لا يبدأ بـ CACHE_PREFIX، فلا يُحذف عند تغيير رقم الإصدار أعلاه
