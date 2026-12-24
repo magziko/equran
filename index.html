@@ -16657,6 +16657,13 @@ if('serviceWorker' in navigator){
           <div class="settings-modal-note" data-i18n="apk_install_note">النسخة الأصلية الكاملة: ملف APK يُحمَّل ويُثبَّت مباشرة على هاتفك، بنفس مزايا الموقع.</div>
           <button type="button" class="offline-dl-btn" id="install-video-btn" style="display:none;margin-top:8px;" onclick="openInstallVideo()"><span id="install-video-btn-text">▶️ Watch the install video</span></button>
         </div>
+        <div data-tab="apps" class="control-group settings-card" id="equran-web-install-group" style="grid-column: 1 / -1;">
+          <span class="label">تطبيق eQuran - Web (نسخة الويب بدون إعلانات)</span>
+          <button type="button" class="offline-dl-btn primary" onclick="var a=document.createElement('a');a.href='https://raw.githubusercontent.com/magziko/Radio-media/main/webapp/equran/EQuranWeb%20-%201.0.0.apk';a.download='EQuranWeb.apk';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();">
+            <span>⬇️ تحميل eQuran - Web</span>
+          </button>
+          <div class="settings-modal-note">نسخة الويب من الموقع: بتفتح الموقع نفسه بدون إعلانات، وأي إضافة في الموقع تظهر فيها فورًا.</div>
+        </div>
         <div data-tab="apps" class="control-group settings-card" id="install-group" style="display:none;grid-column:1 / -1;">
           <span class="label" data-i18n="pwa_install_label">تثبيت التطبيق من المتصفح (نسخة الويب)</span>
           <button type="button" class="offline-dl-btn primary" id="install-app-btn" onclick="installAppByKeyboard()">
