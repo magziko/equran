@@ -521,7 +521,7 @@ window.quranDataPromise = new Promise(function(resolve, reject){
 
   /* ---------- Reading trail (قائمة مواضع القراءة المتعددة) ---------- */
   .trail-fab{
-    position:fixed; bottom:calc(26px + env(safe-area-inset-bottom, 0px)); left:56px; z-index:998;
+    position:fixed; bottom:calc(26px + env(safe-area-inset-bottom, 0px)); left:22px; z-index:998;
     width:42px; height:42px; border-radius:50%;
     background:var(--bg-elev); color:var(--accent); border:1px solid var(--border);
     display:flex; align-items:center; justify-content:center; cursor:pointer;
@@ -533,8 +533,8 @@ window.quranDataPromise = new Promise(function(resolve, reject){
   .trail-fab:hover{ border-color:var(--accent); }
   .trail-fab svg{ width:19px; height:19px; }
   @media (max-width:600px){
-    .trail-fab{ bottom:calc(18px + env(safe-area-inset-bottom, 0px)); left:50px; width:36px; height:36px; }
-    .trail-fab svg{ width:17px; height:17px; }
+    .trail-fab{ bottom:calc(18px + env(safe-area-inset-bottom, 0px)); left:14px; width:46px; height:46px; }
+    .trail-fab svg{ width:20px; height:20px; }
   }
   .trail-overlay{
     position:fixed; top:0; right:0; bottom:0; left:0; inset:0; z-index:1200; background:rgba(0,0,0,.5);
@@ -2150,8 +2150,8 @@ window.quranDataPromise = new Promise(function(resolve, reject){
 
   /* ---------- Scroll to top button ---------- */
   .scroll-top-btn{
-    position:fixed; bottom:calc(26px + env(safe-area-inset-bottom, 0px)); left:0; z-index:998;
-    width:46px; height:46px; border-radius:50%;
+    position:fixed; bottom:calc(26px + env(safe-area-inset-bottom, 0px)); left:22px; z-index:998;
+    width:42px; height:42px; border-radius:50%;
     background:var(--accent); color:#fff; border:none;
     display:flex; align-items:center; justify-content:center;
     box-shadow:0 6px 18px rgba(0,0,0,.28);
@@ -2163,8 +2163,20 @@ window.quranDataPromise = new Promise(function(resolve, reject){
   .scroll-top-btn svg{ width:19px; height:19px; }
 
   @media (max-width:600px){
-    .scroll-top-btn{ bottom:calc(18px + env(safe-area-inset-bottom, 0px)); width:42px; height:42px; }
+    .scroll-top-btn{ bottom:calc(18px + env(safe-area-inset-bottom, 0px)); left:14px; width:46px; height:46px; }
+    .scroll-top-btn svg{ width:20px; height:20px; }
   }
+
+  /* الركن الأيسر أسفل الشاشة: زر «العودة لأعلى السورة» في مكانه الأصلي،
+     وزر «مواضع القراءة السابقة» فوقه بفاصل 12 بكسل (42+12+26 على الكمبيوتر، 46+12+18 على الجوال)
+     حتى لا يغطي أحدهما الآخر في آخر السورة. */
+  #scroll-top-btn.visible ~ .trail-fab{ bottom:calc(80px + env(safe-area-inset-bottom, 0px)); }
+  @media (max-width:600px){
+    #scroll-top-btn.visible ~ .trail-fab{ bottom:calc(76px + env(safe-area-inset-bottom, 0px)); }
+  }
+
+  /* أثناء القراءة الآلية: زر «مواضع القراءة» يختفي تمامًا حتى لا يحجب الآيات */
+  html.auto-scrolling .trail-fab{ display:none !important; }
 
   /* ---------- Floating scroll-position badge (surah/juz/hizb name while scrolling) ---------- */
   .scroll-position-badge{
@@ -2178,7 +2190,8 @@ window.quranDataPromise = new Promise(function(resolve, reject){
     opacity:0; visibility:hidden; transform:translate(-50%,-8px);
     transition:opacity .2s ease, transform .2s ease, visibility .2s ease;
   }
-  .scroll-position-badge.visible{ opacity:1; visibility:visible; transform:translate(-50%,0); }
+  .scroll-position-badge.visible{ opacity:.26; visibility:visible; transform:translate(-50%,0); }
+  .scroll-position-badge.visible.is-peek{ opacity:1; }
   .scroll-position-badge:hover{ filter:brightness(1.06); }
   .scroll-position-badge .badge-icon{ display:flex; flex-shrink:0; }
   .scroll-position-badge .badge-icon svg{ width:14px; height:14px; }
@@ -2198,7 +2211,8 @@ window.quranDataPromise = new Promise(function(resolve, reject){
     opacity:0; visibility:hidden; transform:translateY(-8px);
     transition:opacity .2s ease, transform .2s ease, visibility .2s ease;
   }
-  .scroll-back-btn.visible{ opacity:1; visibility:visible; transform:translateY(0); }
+  .scroll-back-btn.visible{ opacity:.26; visibility:visible; transform:translateY(0); }
+  .scroll-back-btn.visible.is-peek{ opacity:1; }
   .scroll-back-btn:hover{ filter:brightness(1.06); }
   .scroll-back-btn svg{ width:17px; height:17px; }
 
@@ -11096,6 +11110,7 @@ function startAutoScroll(){
   if(btn) btn.classList.add('active');
   if(speedBtn) speedBtn.classList.add('visible');
   if(group) group.classList.add('auto-scroll-running');
+  document.documentElement.classList.add('auto-scrolling');
   if(playIcon) playIcon.style.display = 'none';
   if(pauseIcon) pauseIcon.style.display = '';
   if(btn){
@@ -11141,6 +11156,7 @@ function stopAutoScroll(){
   if(btn) btn.classList.remove('active');
   if(speedBtn) speedBtn.classList.remove('visible');
   if(group) group.classList.remove('auto-scroll-running', 'auto-scroll-dim');
+  document.documentElement.classList.remove('auto-scrolling');
   clearTimeout(autoScrollDimTimer);
   if(playIcon) playIcon.style.display = '';
   if(pauseIcon) pauseIcon.style.display = 'none';
@@ -11238,6 +11254,26 @@ window.addEventListener('scroll', updateReadingProgress, { passive:true });
 window.addEventListener('resize', updateReadingProgress);
 window.addEventListener('scroll', scheduleScrollPositionBadgeUpdate, { passive:true });
 window.addEventListener('resize', scheduleScrollPositionBadgeUpdate);
+
+// الشريط العلوي العائم (شارة اسم السورة + زر الرجوع للفهرس) يبقى شبه مخفي أثناء القراءة،
+// ويعود واضحًا بالكامل مع أي لمسة أو تمرير، ثم يخفت مرة أخرى بعد 2.5 ثانية من آخر لمسة/تمرير.
+const TOP_BAR_PEEK_MS = 2500;
+let topBarPeekTimer = null;
+function topBarPeek(){
+  const badge = document.getElementById('scroll-position-badge');
+  const backBtn = document.getElementById('scroll-back-btn');
+  if(badge) badge.classList.add('is-peek');
+  if(backBtn) backBtn.classList.add('is-peek');
+  clearTimeout(topBarPeekTimer);
+  topBarPeekTimer = setTimeout(() => {
+    if(badge) badge.classList.remove('is-peek');
+    if(backBtn) backBtn.classList.remove('is-peek');
+  }, TOP_BAR_PEEK_MS);
+}
+window.addEventListener('scroll', topBarPeek, { passive:true });
+window.addEventListener('wheel', topBarPeek, { passive:true });
+document.addEventListener('touchstart', topBarPeek, { passive:true, capture:true });
+document.addEventListener('pointerdown', topBarPeek, { passive:true, capture:true });
 
 // يحسب أقرب آية للجزء المرئي من الشاشة ويحفظها كموضع القراءة الحالي فورًا (بدون تأخير)
 function saveCurrentReadingPositionNow(){
